@@ -54,15 +54,15 @@ export const site = {
  * ------------------------------------------------------------------ */
 export const hero = {
   /** Orange speech tag above the name. */
-  greeting: "Hello, I am",
+  greeting: "Full-stack engineer · Netherlands",
   /** Big name line. */
   name: "Nima Saghi",
   /** Professional headline. `accent` is highlighted with the gradient. */
-  headline: "Full-Stack Engineer focused on React, TypeScript & Python.",
+  headline: "I build enterprise web apps in React, TypeScript & Python.",
   accent: "React, TypeScript & Python",
   /** Short supporting line under the headline. */
   intro:
-    "I build and improve enterprise web applications at Mavisoft, combining interactive frontend development with practical backend engineering.",
+    "Currently at Mavisoft, shipping frontend features and the backend services behind them.",
   /** Set to false to hide the availability pill. */
   showAvailability: true,
   availability: "Open to frontend & full-stack roles · NL",

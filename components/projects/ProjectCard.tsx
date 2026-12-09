@@ -6,7 +6,7 @@ import type { Project } from "@/data/portfolio";
 import { TiltCard } from "@/components/ui/TiltCard";
 
 /**
- * Grayscale cover that blooms into color on hover while an orange panel
+ * Grayscale cover that blooms into color on hover while an accent panel
  * slides up with the title, as in the reference's highlighted tile.
  */
 export function ProjectCard({
@@ -42,7 +42,7 @@ export function ProjectCard({
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-bg/90 via-bg/10 to-transparent" />
 
-          {/* Orange reveal panel */}
+          {/* Accent reveal panel */}
           <div className="absolute inset-x-0 bottom-0 flex translate-y-[calc(100%-4.25rem)] flex-col bg-accent/95 p-5 text-accent-fg backdrop-blur-sm transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-y-0 group-focus-within:translate-y-0">
             <div className="flex items-center justify-between gap-3">
               <h3 className="truncate text-lg font-semibold">{project.title}</h3>

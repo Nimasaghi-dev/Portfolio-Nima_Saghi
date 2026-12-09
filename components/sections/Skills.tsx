@@ -3,6 +3,7 @@ import Image from "next/image";
 import { skills, type SkillGroup } from "@/data/portfolio";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { RevealGroup, RevealItem } from "@/components/ui/Reveal";
+import { techColor } from "@/lib/tech-colors";
 import { TechIcon, techIcons } from "@/components/icons/TechIcons";
 
 /** Brand colour for the hover glow. gRPC uses its logo's teal; generic icons use the accent. */
@@ -53,7 +54,10 @@ export function Skills() {
                     className="skill-item"
                     style={{ "--brand": brandColor(item) } as CSSProperties}
                   >
-                    <span className="inline-flex items-center gap-3 py-1.5 text-[15px] font-medium whitespace-nowrap text-fg">
+                    <span
+                      className="inline-flex items-center gap-3 py-1.5 text-[15px] font-medium whitespace-nowrap text-fg"
+                      style={techColor(item.name) ? { color: techColor(item.name) } : undefined}
+                    >
                       <span
                         aria-hidden
                         className="skill-logo inline-flex h-6 w-7 flex-none items-center justify-center"

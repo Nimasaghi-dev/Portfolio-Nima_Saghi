@@ -8,6 +8,7 @@ import { ArrowDown, Download } from "lucide-react";
 import { BtnChip } from "@/components/ui/BtnChip";
 import { about, hero, socials } from "@/data/portfolio";
 import { easeOutExpo } from "@/lib/motion";
+import { techColor } from "@/lib/tech-colors";
 
 // WebGL never renders on the server; load it after hydration.
 const HeroScene = dynamic(() => import("@/components/three/HeroScene"), {
@@ -43,16 +44,20 @@ function AnimatedName({ text }: { text: string }) {
 }
 
 function Headline() {
-  const { headline, accent } = hero;
-  const i = accent ? headline.indexOf(accent) : -1;
-  if (i === -1) return <>{headline}</>;
+  const { headline } = hero;
+  // Tech names in the headline take their brand colour.
   return (
     <>
-      {headline.slice(0, i)}
-      <span className="bg-linear-to-r from-accent to-secondary bg-clip-text text-transparent">
-        {accent}
-      </span>
-      {headline.slice(i + accent.length)}
+      {headline.split(/(React|TypeScript|Python)/).map((part, i) => {
+        const color = techColor(part);
+        return color ? (
+          <span key={i} style={{ color }}>
+            {part}
+          </span>
+        ) : (
+          part
+        );
+      })}
     </>
   );
 }
@@ -96,7 +101,7 @@ export function Hero() {
         aria-hidden
         className="absolute -z-10 right-[-10%] top-[10%] size-[720px] rounded-full bg-[radial-gradient(closest-side,rgb(255_122_61/0.18),transparent)]"
       />
-      {/* Soft sand counter-glow, left */}
+      {/* Soft warm counter-glow, left */}
       <div
         aria-hidden
         className="absolute -z-10 top-[30%] left-[-15%] size-[560px] rounded-full bg-[radial-gradient(closest-side,rgb(240_207_160/0.07),transparent)]"
@@ -105,18 +110,22 @@ export function Hero() {
       <div className="mx-auto grid min-h-[calc(100svh-5rem)] max-w-6xl grid-cols-1 items-center gap-12 px-gutter py-12 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:py-0">
         {/* Copy */}
         <div className="relative z-10 flex flex-col items-start">
-          <motion.p {...rise(0.05)} className="speech-tag px-4 py-2 text-sm font-medium">
+          <motion.p
+            {...rise(0.05)}
+            className="flex items-center gap-3 text-sm tracking-wide text-muted"
+          >
+            <span aria-hidden className="h-px w-8 bg-accent" />
             {hero.greeting}
           </motion.p>
 
-          <h1 className="mt-7 text-[clamp(2.6rem,7vw,4.6rem)] leading-[1.05] font-bold tracking-tight text-fg">
+          <h1 className="mt-6 text-[clamp(2.6rem,7vw,4.6rem)] leading-[1.05] font-bold tracking-tight text-fg">
             <span className="sr-only">{hero.name}</span>
             <AnimatedName text={hero.name} />
           </h1>
 
           <motion.p
             {...rise(0.7)}
-            className="mt-5 max-w-[30ch] text-pretty text-xl leading-snug font-medium text-fg sm:text-2xl"
+            className="mt-5 max-w-[34ch] text-pretty text-xl leading-snug font-medium text-fg sm:text-2xl"
           >
             <Headline />
           </motion.p>
@@ -128,7 +137,7 @@ export function Hero() {
             {hero.intro}
           </motion.p>
 
-          <motion.div {...rise(0.85)} className="mt-9 flex flex-wrap items-center gap-3">
+          <motion.div {...rise(0.85)} className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
             <a href={hero.ctas.experience.href} className="btn-primary">
               {hero.ctas.experience.label}
               <BtnChip icon={ArrowDown} dir="down" />
@@ -137,38 +146,31 @@ export function Hero() {
               href={hero.ctas.cv.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-outline"
+              className="link-line inline-flex items-center gap-2 text-sm font-medium text-fg"
             >
               <Download aria-hidden className="size-4" />
               {hero.ctas.cv.label}
             </a>
-            <a href={hero.ctas.contact.href} className="btn-outline">
+            <a href={hero.ctas.contact.href} className="link-line text-sm font-medium text-fg">
               {hero.ctas.contact.label}
             </a>
           </motion.div>
 
-          <motion.div {...rise(1)} className="mt-10 flex flex-wrap items-center gap-6">
-            {hero.showAvailability && (
-              <p className="inline-flex items-center gap-2.5 text-sm text-muted">
-                <span className="relative flex size-2">
-                  <span className="ping-soft absolute inline-flex size-full rounded-full bg-secondary" />
-                  <span className="relative inline-flex size-2 rounded-full bg-secondary" />
-                </span>
-                {hero.availability}
-              </p>
-            )}
-            <span aria-hidden className="hidden h-4 w-px bg-line sm:block" />
-            <ul className="flex items-center gap-2.5">
+          <motion.div
+            {...rise(1)}
+            className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-5 text-sm text-muted"
+          >
+            {hero.showAvailability && <p>{hero.availability}</p>}
+            <ul className="flex items-center gap-5">
               {socials.map((s) => (
                 <li key={s.label}>
                   <a
                     href={s.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={s.label}
-                    className="btn-icon"
+                    className="transition-colors hover:text-fg"
                   >
-                    <s.icon className="size-4" />
+                    {s.label}
                   </a>
                 </li>
               ))}
@@ -183,7 +185,7 @@ export function Hero() {
           transition={{ delay: 0.2, duration: 1.1, ease: easeOutExpo }}
           className="relative mx-auto aspect-[4/5] w-full max-w-[460px] lg:max-w-none"
         >
-          {/* Offset orange frame */}
+          {/* Offset accent frame */}
           <motion.div
             aria-hidden
             style={{ x: frameX, y: frameY }}

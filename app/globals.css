@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------ *
- * Design tokens — "orange noir": near-black surfaces, a tangerine    *
- * accent and a warm sand secondary. Edit values here to reskin.     *
+ * Design tokens — "ice noir": near-black surfaces, a pale-ice-blue    *
+ * accent and a warm off-white secondary. Edit values here to reskin.     *
  * ------------------------------------------------------------------ */
 @theme {
   /* Surfaces */
@@ -18,15 +18,15 @@
   --color-faint: #8c8c8c;
 
   /* Accent — warm tangerine (primary actions, fills) */
-  --color-accent: #ff7a3d;
-  --color-accent-bright: #ff9a66;
-  --color-accent-dim: #3d1d0e;
-  /* Text on a solid accent fill (dark ink keeps AA contrast on orange) */
+  --color-accent: #a9c8ff;
+  --color-accent-bright: #cddfff;
+  --color-accent-dim: #121c2e;
+  /* Text on a solid accent fill (dark ink keeps AA contrast on ice blue) */
   --color-accent-fg: #0a0a0a;
 
-  /* Secondary — warm sand (labels, status, highlights) */
-  --color-secondary: #f0cfa0;
-  --color-secondary-bright: #f7e3c4;
+  /* Secondary — warm off-white (labels, status, highlights) */
+  --color-secondary: #e8dfd0;
+  --color-secondary-bright: #f4ede2;
   --color-secondary-fg: #0a0a0a;
 
   /* Fonts (values injected by next/font on <html>) */
@@ -145,27 +145,27 @@
     font-size: 0.875rem;
   }
 
-  /* Lit from above like the sun's limb: warm highlight over a tangerine body */
+  /* Lit from above like the sun's limb: cool highlight over an ice-blue body */
   .btn-primary {
     background:
-      radial-gradient(130% 120% at 28% -30%, rgb(255 214 184 / 0.75), transparent 55%),
-      linear-gradient(180deg, #ff9257, var(--color-accent) 55%, #f0672b);
+      radial-gradient(130% 120% at 28% -30%, rgb(225 238 255 / 0.75), transparent 55%),
+      linear-gradient(180deg, #bcd4ff, var(--color-accent) 55%, #8fb2f0);
     color: var(--color-accent-fg);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.4),
-      inset 0 -1px 0 rgb(110 36 6 / 0.35),
-      0 0 0 1px rgb(255 122 61 / 0.6),
-      0 0 0 0 rgb(255 122 61 / 0),
-      0 14px 30px -18px rgb(255 122 61 / 0.9);
+      inset 0 -1px 0 rgb(20 40 90 / 0.35),
+      0 0 0 1px rgb(169 200 255 / 0.6),
+      0 0 0 0 rgb(169 200 255 / 0),
+      0 14px 30px -18px rgb(169 200 255 / 0.9);
   }
   .btn-primary:hover {
     /* corona: a faint ring and bloom wake up around the body */
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.5),
-      inset 0 -1px 0 rgb(110 36 6 / 0.35),
-      0 0 0 1px rgb(255 140 85 / 0.8),
-      0 0 0 6px rgb(255 122 61 / 0.13),
-      0 10px 40px -8px rgb(255 122 61 / 0.65);
+      inset 0 -1px 0 rgb(20 40 90 / 0.35),
+      0 0 0 1px rgb(169 200 255 / 0.8),
+      0 0 0 6px rgb(169 200 255 / 0.13),
+      0 10px 40px -8px rgb(169 200 255 / 0.65);
   }
   .btn-primary:has(.btn-chip) {
     gap: 0.875rem;
@@ -181,11 +181,11 @@
     height: calc(var(--h) - 0.625rem);
     overflow: hidden;
     border-radius: 9999px;
-    background: radial-gradient(circle at 35% 30%, #262019, var(--color-bg) 70%);
+    background: radial-gradient(circle at 35% 30%, #1b1f27, var(--color-bg) 70%);
     color: var(--color-accent-bright);
     box-shadow:
       inset 0 0 0 1px rgb(255 255 255 / 0.07),
-      0 1px 2px rgb(110 36 6 / 0.4);
+      0 1px 2px rgb(20 40 90 / 0.4);
   }
   .btn-chip > svg {
     position: absolute;
@@ -215,9 +215,9 @@
     backdrop-filter: blur(8px);
   }
   .btn-outline:hover {
-    background: rgb(240 207 160 / 0.05);
+    background: rgb(232 223 208 / 0.05);
     color: var(--color-secondary-bright);
-    box-shadow: inset 0 0 0 1px rgb(240 207 160 / 0.2);
+    box-shadow: inset 0 0 0 1px rgb(232 223 208 / 0.2);
   }
 
   /* Round icon button */
@@ -243,8 +243,8 @@
   }
   .btn-icon:hover {
     color: var(--color-secondary-bright);
-    background: rgb(240 207 160 / 0.05);
-    box-shadow: inset 0 0 0 1px rgb(240 207 160 / 0.2);
+    background: rgb(232 223 208 / 0.05);
+    box-shadow: inset 0 0 0 1px rgb(232 223 208 / 0.2);
   }
   .btn-icon:disabled {
     opacity: 0.3;
@@ -263,8 +263,8 @@
     background: conic-gradient(
       from var(--orbit),
       transparent 0deg 230deg,
-      rgb(240 207 160 / 0.15) 270deg,
-      rgb(247 227 196 / 0.9) 335deg,
+      rgb(232 223 208 / 0.15) 270deg,
+      rgb(225 238 255 / 0.9) 335deg,
       #fff 347deg,
       var(--color-accent-bright) 353deg,
       transparent 360deg
@@ -276,7 +276,7 @@
     mask:
       linear-gradient(#000 0 0) content-box exclude,
       linear-gradient(#000 0 0);
-    filter: drop-shadow(0 0 5px rgb(255 154 102 / 0.85));
+    filter: drop-shadow(0 0 5px rgb(169 200 255 / 0.85));
     opacity: 0;
     transition: opacity 0.4s;
   }
@@ -298,22 +298,16 @@
  * Signature utilities                                                 *
  * ------------------------------------------------------------------ */
 
-/* "Hello, I am" speech tag — orange chip with a tail */
-.speech-tag {
-  position: relative;
-  display: inline-block;
-  background: var(--color-accent);
-  color: var(--color-accent-fg);
-  border-radius: 3px;
+/* Text link with an accent underline that thickens on hover */
+.link-line {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  transition: text-decoration-thickness 0.2s, color 0.2s;
 }
-.speech-tag::after {
-  content: "";
-  position: absolute;
-  left: 1.1rem;
-  top: 100%;
-  border: 7px solid transparent;
-  border-top-color: var(--color-accent);
-  border-left-color: var(--color-accent);
+.link-line:hover {
+  text-decoration-thickness: 2px;
 }
 
 /* Logo: a miniature of the galaxy's sun with one orbiting planet.
