@@ -4,8 +4,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { useEffect } from "react";
-import { ArrowDown, Download } from "lucide-react";
-import { BtnChip } from "@/components/ui/BtnChip";
+import { Download } from "lucide-react";
 import { about, hero, socials } from "@/data/portfolio";
 import { easeOutExpo } from "@/lib/motion";
 import { techColor } from "@/lib/tech-colors";
@@ -96,15 +95,15 @@ export function Hero() {
       className="relative isolate overflow-hidden pt-20"
     >
       <div aria-hidden className="bg-grid absolute inset-0 -z-10" />
-      {/* Warm glow behind the portrait */}
+      {/* Soft glow behind the portrait */}
       <div
         aria-hidden
-        className="absolute -z-10 right-[-10%] top-[10%] size-[720px] rounded-full bg-[radial-gradient(closest-side,rgb(255_122_61/0.18),transparent)]"
+        className="absolute -z-10 right-[-10%] top-[10%] size-[720px] rounded-full bg-[radial-gradient(closest-side,rgb(169_200_255/0.18),transparent)]"
       />
       {/* Soft warm counter-glow, left */}
       <div
         aria-hidden
-        className="absolute -z-10 top-[30%] left-[-15%] size-[560px] rounded-full bg-[radial-gradient(closest-side,rgb(240_207_160/0.07),transparent)]"
+        className="absolute -z-10 top-[30%] left-[-15%] size-[560px] rounded-full bg-[radial-gradient(closest-side,rgb(232_223_208/0.07),transparent)]"
       />
 
       <div className="mx-auto grid min-h-[calc(100svh-5rem)] max-w-6xl grid-cols-1 items-center gap-12 px-gutter py-12 lg:grid-cols-[1.05fr_1fr] lg:gap-6 lg:py-0">
@@ -112,9 +111,8 @@ export function Hero() {
         <div className="relative z-10 flex flex-col items-start">
           <motion.p
             {...rise(0.05)}
-            className="flex items-center gap-3 text-sm tracking-wide text-muted"
+            className="text-sm tracking-wide text-muted"
           >
-            <span aria-hidden className="h-px w-8 bg-accent" />
             {hero.greeting}
           </motion.p>
 
@@ -138,10 +136,6 @@ export function Hero() {
           </motion.p>
 
           <motion.div {...rise(0.85)} className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
-            <a href={hero.ctas.experience.href} className="btn-primary">
-              {hero.ctas.experience.label}
-              <BtnChip icon={ArrowDown} dir="down" />
-            </a>
             <a
               href={hero.ctas.cv.href}
               target="_blank"
@@ -168,7 +162,8 @@ export function Hero() {
                     href={s.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="transition-colors hover:text-fg"
+                    style={{ color: s.color }}
+                    className="transition hover:brightness-125"
                   >
                     {s.label}
                   </a>

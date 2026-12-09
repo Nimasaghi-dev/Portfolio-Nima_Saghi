@@ -5,7 +5,7 @@ export const alt = `${site.name} | ${site.role}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/** Dynamically generated social share card (flexbox only — see next/og). */
+/** Dynamically generated social share card (flexbox only - see next/og). */
 export default function OpengraphImage() {
   return new ImageResponse(
     (

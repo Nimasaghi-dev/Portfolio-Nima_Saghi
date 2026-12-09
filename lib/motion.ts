@@ -1,6 +1,6 @@
 import type { Variants, Transition } from "motion/react";
 
-/** Shared easing — matches the CSS --ease-out-expo token. */
+/** Shared easing - matches the CSS --ease-out-expo token. */
 export const easeOutExpo: Transition["ease"] = [0.16, 1, 0.3, 1];
 
 /** Fade + rise. Used for most scroll-reveal elements. */
@@ -30,7 +30,7 @@ export const staggerParent = (stagger = 0.08, delay = 0): Variants => ({
   },
 });
 
-/** Standard viewport config for whileInView — fire once, a bit early. */
+/** Standard viewport config for whileInView - fire once, a bit early. */
 export const inView = {
   once: true,
   margin: "0px 0px -12% 0px",

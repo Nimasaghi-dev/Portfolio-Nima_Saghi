@@ -1,5 +1,5 @@
 /* ==================================================================
- *  PORTFOLIO CONTENT — single source of truth
+ *  PORTFOLIO CONTENT - single source of truth
  *  ------------------------------------------------------------------
  *  Edit THIS file to customise the whole site. Nothing else needs to
  *  be touched for copy, links, projects, skills, or experience.
@@ -45,7 +45,7 @@ export const site = {
   location: "Nieuw-Vennep, Netherlands",
   /** Replace /public/resume.pdf with your real CV (keep this path). */
   resumeUrl: "/resume.pdf",
-  /** Production URL — used for SEO, Open Graph and the sitemap. Update after deploy. */
+  /** Production URL - used for SEO, Open Graph and the sitemap. Update after deploy. */
   url: "https://nima-saghi.vercel.app",
 } as const;
 
@@ -67,14 +67,13 @@ export const hero = {
   showAvailability: true,
   availability: "Open to frontend & full-stack roles · NL",
   ctas: {
-    experience: { label: "View Experience", href: "#experience" },
     cv: { label: "Download CV", href: "/resume.pdf" },
     contact: { label: "Contact Me", href: "#contact" },
   },
 } as const;
 
 /* ------------------------------------------------------------------ *
- * Navigation — `id` must match each <section id="…">                  *
+ * Navigation - `id` must match each <section id="…">                  *
  * ------------------------------------------------------------------ */
 export const nav = [
   { id: "experience", label: "Experience" },
@@ -243,7 +242,7 @@ export const about = {
 } as const;
 
 /* ------------------------------------------------------------------ *
- * Technical skills — grouped by category, no ratings                  *
+ * Technical skills - grouped by category, no ratings                  *
  * ------------------------------------------------------------------ */
 export type SkillGroup = {
   category: string;
@@ -305,7 +304,7 @@ export const skills: SkillGroup[] = [
 ];
 
 /* ------------------------------------------------------------------ *
- * Projects — public / personal work only                              *
+ * Projects - public / personal work only                              *
  * ------------------------------------------------------------------ */
 export type Project = {
   slug: string;
@@ -320,7 +319,7 @@ export type Project = {
   year: string;
   featured?: boolean;
   /**
-   * Optional cover image, as a path under /public — e.g. a file at
+   * Optional cover image, as a path under /public - e.g. a file at
    * public/projects/foo.png is referenced as "/projects/foo.png".
    * Cards crop it to 16:10 and the modal to 2:1, so a 16:10 source
    * works for both. Omit it to keep the generated gradient cover.

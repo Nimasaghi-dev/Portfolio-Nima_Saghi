@@ -94,7 +94,7 @@ export default function RootLayout({
       className={`${poppins.variable} ${instrumentSerif.variable} ${jost.variable} ${jetbrainsMono.variable} antialiased`}
     >
       <body className="min-h-dvh bg-bg text-fg">
-        {/* Without JS, scroll-reveal elements would stay at opacity 0 — force them visible. */}
+        {/* Without JS, scroll-reveal elements would stay at opacity 0 - force them visible. */}
         <noscript>
           <style>{`[style*="opacity:0"],[style*="opacity: 0"]{opacity:1!important;transform:none!important}`}</style>
         </noscript>

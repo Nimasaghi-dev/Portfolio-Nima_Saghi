@@ -1,7 +1,7 @@
 import type { SVGProps } from "react";
 
 /*
- * Tech brand marks — official simple-icons paths (rendered with currentColor)
+ * Tech brand marks - official simple-icons paths (rendered with currentColor)
  * plus each brand's hex, exposed so the UI can reveal true brand color on
  * interaction. Same inline-path approach as BrandIcons: no runtime dependency.
  */

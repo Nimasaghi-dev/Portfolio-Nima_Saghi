@@ -4,7 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Menu, X } from "lucide-react";
-import { nav, site, socials } from "@/data/portfolio";
+import { nav, socials } from "@/data/portfolio";
 import { useActiveSection, useScrolled, useBodyScrollLock } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/ui/Logo";
@@ -49,7 +49,7 @@ export function Nav() {
       >
         <Logo />
 
-        <ul className="hidden items-center gap-1 lg:flex">
+        <ul className="hidden items-center gap-8 lg:flex">
           {nav.map((item) => {
             const isActive = active === item.id;
             return (
@@ -58,14 +58,14 @@ export function Nav() {
                   href={`#${item.id}`}
                   aria-current={isActive ? "true" : undefined}
                   className={cn(
-                    "relative z-10 inline-block rounded-full px-4 py-2 text-sm transition-colors",
-                    isActive ? "text-accent-fg" : "text-muted hover:text-fg",
+                    "relative inline-block py-2 text-sm tracking-wide transition-colors",
+                    isActive ? "text-fg" : "text-muted hover:text-fg",
                   )}
                 >
                   {isActive && (
                     <motion.span
                       layoutId="nav-pill"
-                      className="absolute inset-0 -z-10 rounded-full bg-accent"
+                      className="absolute inset-x-0 -bottom-0.5 h-[2px] bg-accent"
                       transition={{ type: "spring", stiffness: 380, damping: 32 }}
                     />
                   )}
@@ -74,16 +74,6 @@ export function Nav() {
               </li>
             );
           })}
-          <li className="ml-3">
-            <a
-              href={site.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary btn-sm"
-            >
-              Download CV
-            </a>
-          </li>
         </ul>
 
         <button
@@ -151,10 +141,10 @@ export function Nav() {
                           href={`#${item.id}`}
                           onClick={() => setOpen(false)}
                           className={cn(
-                            "flex items-center rounded-md px-4 py-3 text-lg transition-colors",
+                            "flex items-center border-l-2 px-4 py-3 text-lg transition-colors",
                             active === item.id
-                              ? "bg-accent text-accent-fg"
-                              : "text-muted hover:bg-elevated hover:text-fg",
+                              ? "border-accent text-fg"
+                              : "border-transparent text-muted hover:text-fg",
                           )}
                         >
                           {item.label}
@@ -162,16 +152,6 @@ export function Nav() {
                       </motion.li>
                     ))}
                   </ul>
-
-                  <a
-                    href={site.resumeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setOpen(false)}
-                    className="btn-outline mt-6"
-                  >
-                    Download CV
-                  </a>
 
                   <div className="mt-auto flex gap-2 pt-8">
                     {socials.map((s) => (
@@ -183,7 +163,7 @@ export function Nav() {
                         aria-label={s.label}
                         className="btn-icon"
                       >
-                        <s.icon className="size-4" />
+                        <s.icon className="size-4" style={{ color: s.color }} />
                       </a>
                     ))}
                   </div>

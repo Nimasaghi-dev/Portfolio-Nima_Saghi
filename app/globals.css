@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------ *
- * Design tokens — "ice noir": near-black surfaces, a pale-ice-blue    *
+ * Design tokens - "ice noir": near-black surfaces, a pale-ice-blue    *
  * accent and a warm off-white secondary. Edit values here to reskin.     *
  * ------------------------------------------------------------------ */
 @theme {
@@ -17,14 +17,14 @@
   --color-muted: #b0b0b0;
   --color-faint: #8c8c8c;
 
-  /* Accent — warm tangerine (primary actions, fills) */
+  /* Accent - ice blue (primary actions, fills) */
   --color-accent: #a9c8ff;
   --color-accent-bright: #cddfff;
   --color-accent-dim: #121c2e;
   /* Text on a solid accent fill (dark ink keeps AA contrast on ice blue) */
   --color-accent-fg: #0a0a0a;
 
-  /* Secondary — warm off-white (labels, status, highlights) */
+  /* Secondary - warm off-white (labels, status, highlights) */
   --color-secondary: #e8dfd0;
   --color-secondary-bright: #f4ede2;
   --color-secondary-fg: #0a0a0a;

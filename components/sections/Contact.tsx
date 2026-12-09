@@ -101,7 +101,7 @@ export function Contact() {
                       aria-label={s.label}
                       className="btn-icon"
                     >
-                      <s.icon className="size-4" />
+                      <s.icon className="size-4" style={{ color: s.color }} />
                     </a>
                   </li>
                 ))}
