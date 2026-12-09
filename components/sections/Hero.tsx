@@ -196,11 +196,10 @@ export function Hero() {
               fill
               priority
               sizes="(max-width: 1024px) 90vw, 520px"
-              className="object-cover object-[50%_30%] grayscale contrast-[1.08] brightness-[0.82]"
+              className="object-cover object-[50%_30%]"
             />
-            {/* Fade the photo into the page and tint it warm at the base */}
+            {/* Fade the photo into the page at the base */}
             <div className="absolute inset-0 bg-[linear-gradient(to_top,var(--color-bg)_0%,transparent_45%),linear-gradient(to_right,rgb(10_10_10/0.5),transparent_40%)]" />
-            <div className="absolute inset-0 bg-accent/10 mix-blend-color" />
           </motion.div>
 
           {/* WebGL geometry floating over the portrait */}
