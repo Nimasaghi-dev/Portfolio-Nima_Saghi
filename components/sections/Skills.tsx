@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import { skills, type SkillGroup } from "@/data/portfolio";
+import { SkillsBackdrop } from "@/components/ui/SkillsBackdrop";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { RevealGroup, RevealItem } from "@/components/ui/Reveal";
 import { techColor } from "@/lib/tech-colors";
@@ -32,7 +33,11 @@ function brandColor(item: SkillItem) {
 /** Skills grouped by category: four open columns of logos, no self-ratings. */
 export function Skills() {
   return (
-    <section id="skills" className="relative scroll-mt-20 py-24 sm:py-32">
+    <section
+      id="skills"
+      className="relative isolate scroll-mt-20 overflow-hidden py-24 sm:py-32"
+    >
+      <SkillsBackdrop />
       <div className="mx-auto max-w-6xl px-gutter">
         <SectionHeading
           eyebrow="Skills"
