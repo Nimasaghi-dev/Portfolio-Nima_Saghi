@@ -2,7 +2,15 @@
 
 import { useId } from "react";
 import { motion } from "motion/react";
+import { ParallaxG } from "@/components/ui/Parallax";
 import { easeOutExpo } from "@/lib/motion";
+
+// Arms run past the viewBox so the scroll drift never exposes a cut end.
+const ARM_UP = "330,400 1230,-500 1360,-500 460,400";
+const ARM_DOWN = "330,400 460,400 1360,1300 1230,1300";
+/** Drift of the two echoes, furthest first, then the front chevron. */
+const ECHO_DEPTH = [400, 250];
+const FRONT_DEPTH = 120;
 
 /**
  * Hero background: bold angled ribbons on the left, drawn in the site's accent so it reads as one palette.
@@ -51,33 +59,22 @@ export function HeroBackdrop() {
         </defs>
 
         {[-380, -190].map((dx, i) => (
-          <g
-            key={dx}
-            transform={`translate(${dx} 0)`}
-            opacity={i === 0 ? 0.55 : 0.85}
-          >
-            <polygon
-              points="330,400 730,0 860,0 460,400"
-              fill={`url(#${id}-up)`}
-            />
-            <polygon
-              points="330,400 460,400 860,800 730,800"
-              fill={`url(#${id}-down)`}
-            />
-          </g>
+          <ParallaxG key={dx} depth={ECHO_DEPTH[i]} mode="exit">
+            <g
+              transform={`translate(${dx} 0)`}
+              opacity={i === 0 ? 0.55 : 0.85}
+            >
+              <polygon points={ARM_UP} fill={`url(#${id}-up)`} />
+              <polygon points={ARM_DOWN} fill={`url(#${id}-down)`} />
+            </g>
+          </ParallaxG>
         ))}
 
         {/* Front chevron: lit upper arm, shaded lower arm */}
-        <polygon
-          points="330,400 730,0 860,0 460,400"
-          fill="#a9c8ff"
-          fillOpacity="0.9"
-        />
-        <polygon
-          points="330,400 460,400 860,800 730,800"
-          fill="#5f84c4"
-          fillOpacity="0.9"
-        />
+        <ParallaxG depth={FRONT_DEPTH} mode="exit">
+          <polygon points={ARM_UP} fill="#a9c8ff" fillOpacity="0.9" />
+          <polygon points={ARM_DOWN} fill="#5f84c4" fillOpacity="0.9" />
+        </ParallaxG>
       </motion.svg>
     </div>
   );

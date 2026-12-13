@@ -2,6 +2,7 @@ import { Briefcase, MapPin } from "lucide-react";
 import { contributions, employer } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
 import { LineArt } from "@/components/ui/LineArt";
+import { Parallax } from "@/components/ui/Parallax";
 import { SectionRibbon } from "@/components/ui/SectionRibbon";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal, RevealGroup, RevealItem } from "@/components/ui/Reveal";
@@ -157,7 +158,12 @@ function Contributions() {
 export function Experience() {
   return (
     <section id="experience" className="relative isolate scroll-mt-20 overflow-hidden py-24 sm:py-32">
-      <LineArt className="pointer-events-none absolute inset-y-0 left-0 -z-10 h-full w-[60%] text-accent opacity-[0.17] [mask-image:linear-gradient(to_right,#000_15%,transparent_85%)]" />
+      <Parallax
+        depth={130}
+        className="pointer-events-none absolute inset-y-0 left-0 -z-10 w-[60%] text-accent opacity-[0.17] [mask-image:linear-gradient(to_right,#000_15%,transparent_85%)]"
+      >
+        <LineArt className="h-full w-full" />
+      </Parallax>
       <SectionRibbon side="right" />
       <div className="mx-auto max-w-6xl px-gutter">
         <SectionHeading

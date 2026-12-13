@@ -6,6 +6,7 @@ import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { useEffect } from "react";
 import { Download } from "lucide-react";
 import { HeroBackdrop } from "@/components/ui/HeroBackdrop";
+import { Parallax } from "@/components/ui/Parallax";
 import { about, hero, socials } from "@/data/portfolio";
 import { easeOutExpo } from "@/lib/motion";
 import { techColor } from "@/lib/tech-colors";
@@ -30,7 +31,11 @@ function AnimatedName({ text }: { text: string }) {
                 className="inline-block origin-bottom"
                 initial={{ opacity: 0, y: "0.6em", rotateX: -90 }}
                 animate={{ opacity: 1, y: 0, rotateX: 0 }}
-                transition={{ delay: 0.25 + i * 0.04, duration: 0.7, ease: easeOutExpo }}
+                transition={{
+                  delay: 0.25 + i * 0.04,
+                  duration: 0.7,
+                  ease: easeOutExpo,
+                }}
               >
                 {ch}
               </motion.span>
@@ -95,16 +100,23 @@ export function Hero() {
       aria-label="Introduction"
       className="relative isolate overflow-hidden pt-20"
     >
-      <div aria-hidden className="bg-grid absolute inset-0 -z-10" />
+      {/* Backdrop layers fall behind at their own rates as the hero scrolls away */}
+      <Parallax
+        depth={250}
+        mode="exit"
+        className="bg-grid absolute inset-0 -z-10"
+      />
       <HeroBackdrop />
       {/* Soft glow behind the portrait */}
-      <div
-        aria-hidden
+      <Parallax
+        depth={320}
+        mode="exit"
         className="absolute -z-10 right-[-10%] top-[10%] size-[720px] rounded-full bg-[radial-gradient(closest-side,rgb(169_200_255/0.18),transparent)]"
       />
       {/* Soft warm counter-glow, left */}
-      <div
-        aria-hidden
+      <Parallax
+        depth={200}
+        mode="exit"
         className="absolute -z-10 top-[30%] left-[-15%] size-[560px] rounded-full bg-[radial-gradient(closest-side,rgb(232_223_208/0.07),transparent)]"
       />
 
@@ -137,7 +149,10 @@ export function Hero() {
             {hero.intro}
           </motion.p>
 
-          <motion.div {...rise(0.85)} className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+          <motion.div
+            {...rise(0.85)}
+            className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4"
+          >
             <a
               href={hero.ctas.cv.href}
               target="_blank"
@@ -147,7 +162,10 @@ export function Hero() {
               <Download aria-hidden className="size-4" />
               {hero.ctas.cv.label}
             </a>
-            <a href={hero.ctas.contact.href} className="link-line text-sm font-medium text-fg">
+            <a
+              href={hero.ctas.contact.href}
+              className="link-line text-sm font-medium text-fg"
+            >
               {hero.ctas.contact.label}
             </a>
           </motion.div>
@@ -175,45 +193,50 @@ export function Hero() {
           </motion.div>
         </div>
 
-        {/* Portrait + 3D layer */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.2, duration: 1.1, ease: easeOutExpo }}
+        {/* Portrait + 3D layer, trailing the copy a little on the way out */}
+        <Parallax
+          depth={110}
+          mode="exit"
           className="relative mx-auto aspect-[4/5] w-full max-w-[460px] lg:max-w-none"
         >
-          {/* Offset accent frame */}
           <motion.div
-            aria-hidden
-            style={{ x: frameX, y: frameY }}
-            className="absolute inset-[6%_2%_10%_14%] translate-x-5 translate-y-5 rounded-md border-2 border-accent/80"
-          />
-          <motion.div
-            style={{ x: px, y: py }}
-            className="absolute inset-[6%_2%_10%_14%] overflow-hidden rounded-md bg-surface"
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.2, duration: 1.1, ease: easeOutExpo }}
+            className="absolute inset-0"
           >
-            <Image
-              src={about.avatar}
-              alt="Portrait of Nima Saghi"
-              fill
-              priority
-              sizes="(max-width: 1024px) 90vw, 520px"
-              className="object-cover object-[50%_30%]"
+            {/* Offset accent frame */}
+            <motion.div
+              aria-hidden
+              style={{ x: frameX, y: frameY }}
+              className="absolute inset-[6%_2%_10%_14%] translate-x-5 translate-y-5 rounded-md border-2 border-accent/80"
             />
-            {/* Fade the photo into the page at the base */}
-            <div className="absolute inset-0 bg-[linear-gradient(to_top,var(--color-bg)_0%,transparent_45%),linear-gradient(to_right,rgb(10_10_10/0.5),transparent_40%)]" />
+            <motion.div
+              style={{ x: px, y: py }}
+              className="absolute inset-[6%_2%_10%_14%] overflow-hidden rounded-md bg-surface"
+            >
+              <Image
+                src={about.avatar}
+                alt="Portrait of Nima Saghi"
+                fill
+                priority
+                sizes="(max-width: 1024px) 90vw, 520px"
+                className="object-cover object-[50%_30%]"
+              />
+              {/* Fade the photo into the page at the base */}
+              <div className="absolute inset-0 bg-[linear-gradient(to_top,var(--color-bg)_0%,transparent_45%),linear-gradient(to_right,rgb(10_10_10/0.5),transparent_40%)]" />
+            </motion.div>
+
+            {/* WebGL geometry floating over the portrait */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -inset-[14%] [mask-image:radial-gradient(closest-side,#000_72%,transparent)]"
+            >
+              <HeroScene />
+            </div>
           </motion.div>
-
-          {/* WebGL geometry floating over the portrait */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -inset-[14%] [mask-image:radial-gradient(closest-side,#000_72%,transparent)]"
-          >
-            <HeroScene />
-          </div>
-        </motion.div>
+        </Parallax>
       </div>
-
     </section>
   );
 }

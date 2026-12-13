@@ -1,3 +1,4 @@
+import { Parallax } from "@/components/ui/Parallax";
 import { SectionRibbon } from "@/components/ui/SectionRibbon";
 
 const S = 150; // triangle side
@@ -43,23 +44,26 @@ export function SkillsBackdrop() {
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,transparent,#000_18%,#000_82%,transparent)]"
       >
-        <svg
-          viewBox={`0 0 ${COLS * S} ${ROWS * H}`}
-          preserveAspectRatio="xMidYMid slice"
-          className="h-full w-full [mask-image:linear-gradient(to_right,#000_35%,transparent_72%)]"
-        >
-          {MESH.map((t, i) => (
-            <polygon
-              key={i}
-              points={t.points}
-              fill="#a9c8ff"
-              fillOpacity={t.o}
-              stroke="#a9c8ff"
-              strokeOpacity="0.07"
-              strokeWidth="1"
-            />
-          ))}
-        </svg>
+        {/* Taller than the section so the drift never shows the mesh's edge */}
+        <Parallax depth={150} className="absolute inset-x-0 -inset-y-40">
+          <svg
+            viewBox={`0 0 ${COLS * S} ${ROWS * H}`}
+            preserveAspectRatio="xMidYMid slice"
+            className="h-full w-full [mask-image:linear-gradient(to_right,#000_35%,transparent_72%)]"
+          >
+            {MESH.map((t, i) => (
+              <polygon
+                key={i}
+                points={t.points}
+                fill="#a9c8ff"
+                fillOpacity={t.o}
+                stroke="#a9c8ff"
+                strokeOpacity="0.07"
+                strokeWidth="1"
+              />
+            ))}
+          </svg>
+        </Parallax>
       </div>
     </>
   );

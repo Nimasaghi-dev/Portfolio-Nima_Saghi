@@ -1,3 +1,4 @@
+import { ParallaxG } from "@/components/ui/Parallax";
 import { SectionRibbon } from "@/components/ui/SectionRibbon";
 
 /** Right-pointing chevron band: apex (ax, ay), arm length h, band width t. */
@@ -39,12 +40,14 @@ export function ProjectsBackdrop() {
 
         {/* Layered chevrons, each a little brighter toward the point */}
         {APEXES.map((ax, i) => (
-          <polygon
-            key={ax}
-            points={chevron(ax, 400, 330, 120)}
-            fill="url(#pb-soft)"
-            opacity={0.55 + i * 0.09}
-          />
+          // Fanned sideways by the scroll: bunched on the way in, spread on the way out.
+          <ParallaxG key={ax} axis="x" depth={(i - 2.5) * 64}>
+            <polygon
+              points={chevron(ax, 400, 330, 120)}
+              fill="url(#pb-soft)"
+              opacity={0.55 + i * 0.09}
+            />
+          </ParallaxG>
         ))}
       </svg>
       <SectionRibbon side="left" />

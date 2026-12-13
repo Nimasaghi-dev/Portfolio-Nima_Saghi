@@ -1,14 +1,15 @@
+import { Parallax, ParallaxG } from "@/components/ui/Parallax";
 import { SectionRibbon } from "@/components/ui/SectionRibbon";
 
 const CX = 900;
 const CY = 350;
 
-/** Nested diamonds, outermost first: [radius, fill opacity, stroke opacity]. */
-const DIAMONDS: [number, number, number][] = [
-  [360, 0.0, 0.1],
-  [280, 0.02, 0.13],
-  [200, 0.035, 0.16],
-  [120, 0.06, 0.2],
+/** Nested diamonds, outermost first: [radius, fill opacity, stroke opacity, scroll drift]. */
+const DIAMONDS: [number, number, number, number][] = [
+  [360, 0.0, 0.1, 160],
+  [280, 0.02, 0.13, 105],
+  [200, 0.035, 0.16, 60],
+  [120, 0.06, 0.2, 15],
 ];
 
 function diamond(r: number) {
@@ -43,35 +44,39 @@ export function AboutBackdrop() {
           className="h-full w-full"
         >
           {/* Concentric diamonds */}
-          {DIAMONDS.map(([r, f, s]) => (
-            <polygon
-              key={r}
-              points={diamond(r)}
-              fill="#a9c8ff"
-              fillOpacity={f}
-              stroke="#a9c8ff"
-              strokeOpacity={s}
-              strokeWidth="1"
-              strokeLinejoin="round"
-            />
+          {DIAMONDS.map(([r, f, s, depth]) => (
+            <ParallaxG key={r} depth={depth}>
+              <polygon
+                points={diamond(r)}
+                fill="#a9c8ff"
+                fillOpacity={f}
+                stroke="#a9c8ff"
+                strokeOpacity={s}
+                strokeWidth="1"
+                strokeLinejoin="round"
+              />
+            </ParallaxG>
           ))}
         </svg>
 
-        <svg
-          viewBox="0 0 120 70"
+        {/* Dot grid floats in front, so it runs ahead of the scroll */}
+        <Parallax
+          depth={-80}
           className="absolute top-10 right-[4%] hidden w-24 sm:block lg:w-32"
         >
-          {DOTS.map((d) => (
-            <circle
-              key={d.key}
-              cx={d.x + 2}
-              cy={d.y + 2}
-              r="1.6"
-              fill="#e8dfd0"
-              fillOpacity="0.4"
-            />
-          ))}
-        </svg>
+          <svg viewBox="0 0 120 70" className="w-full">
+            {DOTS.map((d) => (
+              <circle
+                key={d.key}
+                cx={d.x + 2}
+                cy={d.y + 2}
+                r="1.6"
+                fill="#e8dfd0"
+                fillOpacity="0.4"
+              />
+            ))}
+          </svg>
+        </Parallax>
       </div>
     </>
   );

@@ -1,8 +1,18 @@
+import { ParallaxG } from "@/components/ui/Parallax";
+
+const ARM_UP = "230,400 1030,-400 1160,-400 360,400";
+const ARM_DOWN = "230,400 360,400 1160,1200 1030,1200";
+/** Drift of the two echoes, furthest first, then the front chevron. */
+const ECHO_DEPTH = [250, 150];
+const FRONT_DEPTH = 50;
+
 /**
  * The hero's layered chevron ribbon, reused as the thread that runs through
  * the page. `side` is the edge it hugs: on the right it points left, on the
  * left it points right, so the ribbons always aim into the content. Fades out
  * toward the content and at the section's top and bottom so seams never show.
+ * Each chevron sits at its own depth and drifts with the scroll; the arms run
+ * past the viewBox so the drift never exposes a cut end.
  */
 export function SectionRibbon({
   side,
@@ -58,31 +68,20 @@ export function SectionRibbon({
 
           <g transform={left ? "translate(560 0) scale(-1 1)" : undefined}>
             {[-300, -150].map((dx, i) => (
-              <g
-                key={dx}
-                transform={`translate(${dx} 0)`}
-                opacity={i === 0 ? 0.55 : 0.85}
-              >
-                <polygon
-                  points="230,400 630,0 760,0 360,400"
-                  fill="url(#sr-up)"
-                />
-                <polygon
-                  points="230,400 360,400 760,800 630,800"
-                  fill="url(#sr-down)"
-                />
-              </g>
+              <ParallaxG key={dx} depth={ECHO_DEPTH[i]}>
+                <g
+                  transform={`translate(${dx} 0)`}
+                  opacity={i === 0 ? 0.55 : 0.85}
+                >
+                  <polygon points={ARM_UP} fill="url(#sr-up)" />
+                  <polygon points={ARM_DOWN} fill="url(#sr-down)" />
+                </g>
+              </ParallaxG>
             ))}
-            <polygon
-              points="230,400 630,0 760,0 360,400"
-              fill="#a9c8ff"
-              fillOpacity="0.9"
-            />
-            <polygon
-              points="230,400 360,400 760,800 630,800"
-              fill="#5f84c4"
-              fillOpacity="0.9"
-            />
+            <ParallaxG depth={FRONT_DEPTH}>
+              <polygon points={ARM_UP} fill="#a9c8ff" fillOpacity="0.9" />
+              <polygon points={ARM_DOWN} fill="#5f84c4" fillOpacity="0.9" />
+            </ParallaxG>
           </g>
         </svg>
       </div>
