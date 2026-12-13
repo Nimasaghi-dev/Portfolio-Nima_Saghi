@@ -1,5 +1,6 @@
 import { GraduationCap } from "lucide-react";
 import { about, education } from "@/data/portfolio";
+import { AboutBackdrop } from "@/components/ui/AboutBackdrop";
 import { Reveal } from "@/components/ui/Reveal";
 
 /** Lead line with the accent phrase highlighted. */
@@ -18,7 +19,11 @@ function Lead() {
 
 export function About() {
   return (
-    <section id="about" className="relative scroll-mt-20 py-24 sm:py-32">
+    <section
+      id="about"
+      className="relative isolate scroll-mt-20 overflow-hidden py-24 sm:py-32"
+    >
+      <AboutBackdrop />
       <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-12 px-gutter lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
         {/* Copy */}
         <div>
