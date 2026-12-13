@@ -23,7 +23,7 @@ export function HeroBackdrop() {
         initial={{ opacity: 0, x: -80 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 0.15, duration: 1.2, ease: easeOutExpo }}
-        className="absolute inset-y-0 left-0 h-full w-[70%] opacity-40 [mask-image:linear-gradient(to_left,#000_5%,transparent_60%)] lg:w-[40%]"
+        className="absolute inset-y-0 left-0 h-full w-[56%] opacity-25 [mask-image:linear-gradient(to_left,#000,transparent_50%)] lg:w-[40%] lg:opacity-40 lg:[mask-image:linear-gradient(to_left,#000_5%,transparent_60%)]"
       >
         <defs>
           <linearGradient
