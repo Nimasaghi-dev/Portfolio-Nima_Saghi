@@ -118,7 +118,7 @@ export function Hero() {
             {hero.greeting}
           </motion.p>
 
-          <h1 className="mt-6 text-[clamp(2.6rem,7vw,4.6rem)] leading-[1.05] font-bold tracking-tight text-fg">
+          <h1 className="mt-6 font-display whitespace-nowrap text-[clamp(2.3rem,5vw,4rem)] leading-[1] font-extrabold tracking-[-0.03em] text-fg [font-stretch:108%]">
             <span className="sr-only">{hero.name}</span>
             <AnimatedName text={hero.name} />
           </h1>

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, JetBrains_Mono, Jost, Poppins } from "next/font/google";
+import { Archivo, Instrument_Serif, JetBrains_Mono, Jost, Poppins } from "next/font/google";
 import { site } from "@/data/portfolio";
 import { Providers } from "./providers";
 import "./globals.css";
@@ -11,14 +11,22 @@ const poppins = Poppins({
   display: "swap",
 });
 
-// Editorial serif for the galaxy headline. Below the fold, so not preloaded.
+// Wide, engineered grotesque for the hero name: its flat, angular cuts echo the ribbons.
+const archivo = Archivo({
+  variable: "--font-archivo",
+  weight: "variable",
+  axes: ["wdth"],
+  subsets: ["latin"],
+  display: "swap",
+});
+
+// Editorial serif for the galaxy headline.
 const instrumentSerif = Instrument_Serif({
   variable: "--font-instrument-serif",
   weight: "400",
   style: ["normal", "italic"],
   subsets: ["latin"],
   display: "swap",
-  preload: false,
 });
 
 // Futura-style geometric face for the logotype (space-age, pairs with Poppins).
@@ -91,7 +99,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${poppins.variable} ${instrumentSerif.variable} ${jost.variable} ${jetbrainsMono.variable} antialiased`}
+      className={`${poppins.variable} ${archivo.variable} ${instrumentSerif.variable} ${jost.variable} ${jetbrainsMono.variable} antialiased`}
     >
       <body className="min-h-dvh bg-bg text-fg">
         {/* Without JS, scroll-reveal elements would stay at opacity 0 - force them visible. */}
