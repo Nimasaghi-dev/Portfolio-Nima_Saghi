@@ -1,5 +1,6 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import { nav, site, socials, type IconType } from "@/data/portfolio";
+import { ContactBackdrop } from "@/components/ui/ContactBackdrop";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
 import { CopyButton } from "@/components/contact/CopyButton";
@@ -38,7 +39,11 @@ export function Contact() {
 
   return (
     <>
-      <section id="contact" className="relative scroll-mt-20 py-24 sm:py-32">
+      <section
+        id="contact"
+        className="relative isolate scroll-mt-20 overflow-hidden py-24 sm:py-32"
+      >
+        <ContactBackdrop />
         <div className="mx-auto max-w-6xl px-gutter">
           <SectionHeading
             eyebrow="Contact"

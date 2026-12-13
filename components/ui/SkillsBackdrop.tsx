@@ -1,3 +1,5 @@
+import { SectionRibbon } from "@/components/ui/SectionRibbon";
+
 const S = 150; // triangle side
 const H = (S * Math.sqrt(3)) / 2; // row height
 const ROWS = 8;
@@ -27,58 +29,38 @@ function buildMesh() {
   return tris;
 }
 
-/** Dots in a corner triangle, fading toward the inside. */
-function buildDots() {
-  const dots: { x: number; y: number; o: number }[] = [];
-  const gap = 15;
-  const size = 10;
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size - r; c++) {
-      dots.push({ x: c * gap, y: r * gap, o: 0.75 - (r + c) * 0.07 });
-    }
-  }
-  return dots;
-}
-
 const MESH = buildMesh();
-const DOTS = buildDots();
 
 /**
  * Skills backdrop: a faceted triangle mesh (varied, barely-there fills with
- * thin ice-blue edges) and a dotted corner accent.
+ * thin ice-blue edges) that fades out before it reaches the ribbon.
  */
 export function SkillsBackdrop() {
   return (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,transparent,#000_18%,#000_82%,transparent)]"
-    >
-      <svg
-        viewBox={`0 0 ${COLS * S} ${ROWS * H}`}
-        preserveAspectRatio="xMidYMid slice"
-        className="h-full w-full"
+    <>
+      <SectionRibbon side="right" />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,transparent,#000_18%,#000_82%,transparent)]"
       >
-        {MESH.map((t, i) => (
-          <polygon
-            key={i}
-            points={t.points}
-            fill="#a9c8ff"
-            fillOpacity={t.o}
-            stroke="#a9c8ff"
-            strokeOpacity="0.07"
-            strokeWidth="1"
-          />
-        ))}
-      </svg>
-
-      <svg
-        viewBox="0 0 150 150"
-        className="absolute top-14 right-[6%] hidden w-28 sm:block lg:w-36"
-      >
-        {DOTS.map((d, i) => (
-          <circle key={i} cx={d.x + 2} cy={d.y + 2} r="1.6" fill="#e8dfd0" fillOpacity={d.o} />
-        ))}
-      </svg>
-    </div>
+        <svg
+          viewBox={`0 0 ${COLS * S} ${ROWS * H}`}
+          preserveAspectRatio="xMidYMid slice"
+          className="h-full w-full [mask-image:linear-gradient(to_right,#000_35%,transparent_72%)]"
+        >
+          {MESH.map((t, i) => (
+            <polygon
+              key={i}
+              points={t.points}
+              fill="#a9c8ff"
+              fillOpacity={t.o}
+              stroke="#a9c8ff"
+              strokeOpacity="0.07"
+              strokeWidth="1"
+            />
+          ))}
+        </svg>
+      </div>
+    </>
   );
 }
