@@ -3,11 +3,19 @@
 import { useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { projectFilters, projects, type Project } from "@/data/portfolio";
+import { easeOutExpo, inView } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { ProjectCard } from "./ProjectCard";
 import { ProjectModal } from "./ProjectModal";
 
 type Filter = (typeof projectFilters)[number];
+
+/** Starting pose per grid column (index % 3). */
+const ENTER = [
+  { x: -56, y: 0, rotateY: 18 },
+  { x: 0, y: 32, rotateY: 0 },
+  { x: 56, y: 0, rotateY: -18 },
+];
 
 export function ProjectsGrid() {
   const [selected, setSelected] = useState<Project | null>(null);
@@ -57,10 +65,13 @@ export function ProjectsGrid() {
             <motion.li
               key={project.slug}
               layout
-              initial={{ opacity: 0, scale: 0.9, rotateY: -25 }}
-              animate={{ opacity: 1, scale: 1, rotateY: 0 }}
+              // Enters on scroll: left column from the left, middle from below, right from the right,
+              // each turning toward the centre as it lands.
+              initial={{ opacity: 0, scale: 0.94, ...ENTER[i % 3] }}
+              whileInView={{ opacity: 1, scale: 1, x: 0, y: 0, rotateY: 0 }}
+              viewport={inView}
               exit={{ opacity: 0, scale: 0.9, rotateY: 25 }}
-              transition={{ duration: 0.5, delay: i * 0.05, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.7, delay: (i % 3) * 0.08, ease: easeOutExpo }}
               style={{ transformPerspective: 1000 }}
               className="h-full"
             >

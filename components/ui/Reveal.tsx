@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
-import { fadeUp, inView, staggerParent } from "@/lib/motion";
+import { inView, reveal, staggerParent, type RevealFrom } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 type RevealProps = {
@@ -10,16 +10,18 @@ type RevealProps = {
   className?: string;
   /** Seconds to wait before animating in. */
   delay?: number;
+  /** Direction to enter from. Defaults to rising from below. */
+  from?: RevealFrom;
   as?: "div" | "li" | "span";
 };
 
-/** Single element that fades + rises into view once on scroll. */
-export function Reveal({ children, className, delay = 0, as = "div" }: RevealProps) {
+/** Single element that fades and moves into view once on scroll. */
+export function Reveal({ children, className, delay = 0, from = "up", as = "div" }: RevealProps) {
   const MotionTag = motion[as];
   return (
     <MotionTag
       className={className}
-      variants={fadeUp}
+      variants={reveal(from)}
       initial="hidden"
       whileInView="show"
       viewport={inView}
@@ -39,7 +41,7 @@ type RevealGroupProps = {
 
 /**
  * Parent that staggers `RevealItem` children into view. Combine:
- *   <RevealGroup><RevealItem/>…</RevealGroup>
+ *   <RevealGroup><RevealItem from="left"/>…</RevealGroup>
  */
 export function RevealGroup({
   children,
@@ -60,16 +62,18 @@ export function RevealGroup({
   );
 }
 
-/** Child of RevealGroup. Inherits the parent's stagger timing. */
+/** Child of RevealGroup. Inherits the parent's stagger timing; `from` sets its own direction. */
 export function RevealItem({
   children,
   className,
+  from = "up",
 }: {
   children: ReactNode;
   className?: string;
+  from?: RevealFrom;
 }) {
   return (
-    <motion.div variants={fadeUp} className={cn(className)}>
+    <motion.div variants={reveal(from)} className={cn(className)}>
       {children}
     </motion.div>
   );

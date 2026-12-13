@@ -19,7 +19,7 @@ function Label({ children }: { children: string }) {
 /** One employer, its roles as a short timeline (most recent first). */
 function EmployerCard() {
   return (
-    <Reveal>
+    <Reveal from="left">
       <article className="card grid grid-cols-1 gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
         <div>
           <div className="flex items-center gap-4">
@@ -51,7 +51,13 @@ function EmployerCard() {
           {employer.roles.map((role, i) => {
             const current = !role.end;
             return (
-              <li key={role.title} className="relative pl-8">
+              <Reveal
+                as="li"
+                key={role.title}
+                from="right"
+                delay={0.25 + i * 0.12}
+                className="relative pl-8"
+              >
                 {/* Timeline rail + node */}
                 {i < employer.roles.length - 1 && (
                   <span
@@ -82,7 +88,7 @@ function EmployerCard() {
                 <p className="mt-3 max-w-prose text-pretty text-sm leading-relaxed text-fg/85">
                   {role.summary}
                 </p>
-              </li>
+              </Reveal>
             );
           })}
         </ol>
@@ -109,8 +115,8 @@ function Contributions() {
       </Reveal>
 
       <RevealGroup className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3" stagger={0.06}>
-        {contributions.map((c) => (
-          <RevealItem key={c.area} className="h-full">
+        {contributions.map((c, i) => (
+          <RevealItem key={c.area} from={(["left", "up", "right"] as const)[i % 3]} className="h-full">
             <article className="card flex h-full flex-col p-6 transition-colors duration-300 hover:border-line">
               <div className="flex items-center gap-3">
                 <span className="inline-flex size-9 flex-none items-center justify-center rounded-md bg-elevated text-accent">

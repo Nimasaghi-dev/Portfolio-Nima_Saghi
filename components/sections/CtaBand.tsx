@@ -55,7 +55,7 @@ export function CtaBand() {
         className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-bg to-transparent"
       />
 
-      <Reveal className="relative z-10 px-gutter pt-14 text-center sm:pt-16">
+      <Reveal from="scale" className="relative z-10 px-gutter pt-14 text-center sm:pt-16">
         <p className="font-mono text-[11px] tracking-[0.28em] text-secondary/80 uppercase">
           {cta.eyebrow}
         </p>

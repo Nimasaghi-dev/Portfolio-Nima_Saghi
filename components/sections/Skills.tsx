@@ -46,8 +46,8 @@ export function Skills() {
         />
 
         <RevealGroup className="mt-14 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-          {skills.map((group) => (
-            <RevealItem key={group.category}>
+          {skills.map((group, gi) => (
+            <RevealItem key={group.category} from={(["left", "down", "up", "right"] as const)[gi % 4]}>
               <h3 className="flex items-center gap-3 text-sm font-semibold tracking-wider text-secondary uppercase">
                 <span aria-hidden className="h-px w-6 bg-secondary/60" />
                 {group.category}

@@ -2,7 +2,7 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { nav, site, socials, type IconType } from "@/data/portfolio";
 import { ContactBackdrop } from "@/components/ui/ContactBackdrop";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { Reveal } from "@/components/ui/Reveal";
+import { RevealGroup, RevealItem } from "@/components/ui/Reveal";
 import { CopyButton } from "@/components/contact/CopyButton";
 import { Icon3D } from "@/components/ui/Icon3D";
 import { Logo } from "@/components/ui/Logo";
@@ -51,68 +51,72 @@ export function Contact() {
             intro="Frontend or full-stack, I'd like to hear about it. Email is fastest, and I usually reply within a day."
           />
 
-          <Reveal className="mx-auto mt-16 grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-2">
+          <RevealGroup
+            className="mx-auto mt-16 grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-2"
+            stagger={0.07}
+          >
             {rows.map((r, i) => (
-              <div
-                key={r.label}
-                className="card group flex items-center gap-4 p-5"
-              >
-                <span className="inline-flex size-12 flex-none items-center justify-center rounded-md bg-accent/10">
-                  <Icon3D
-                    render={(p) => <r.icon {...p} />}
-                    depth={3}
-                    duration={7 + i}
-                    delay={-i * 1.5}
-                    className="size-5 text-accent"
-                  />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs tracking-wider text-faint uppercase">
-                    {r.label}
-                  </p>
-                  {r.href ? (
-                    <a
-                      href={r.href}
-                      className="block truncate text-sm font-medium text-fg transition-colors hover:text-accent"
-                    >
-                      {r.value}
-                    </a>
-                  ) : (
-                    <p className="truncate text-sm font-medium text-fg">
-                      {r.value}
+              <RevealItem key={r.label} from={i % 2 === 0 ? "left" : "right"}>
+                <div className="card group flex items-center gap-4 p-5">
+                  <span className="inline-flex size-12 flex-none items-center justify-center rounded-md bg-accent/10">
+                    <Icon3D
+                      render={(p) => <r.icon {...p} />}
+                      depth={3}
+                      duration={7 + i}
+                      delay={-i * 1.5}
+                      className="size-5 text-accent"
+                    />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs tracking-wider text-faint uppercase">
+                      {r.label}
                     </p>
+                    {r.href ? (
+                      <a
+                        href={r.href}
+                        className="block truncate text-sm font-medium text-fg transition-colors hover:text-accent"
+                      >
+                        {r.value}
+                      </a>
+                    ) : (
+                      <p className="truncate text-sm font-medium text-fg">
+                        {r.value}
+                      </p>
+                    )}
+                  </div>
+                  {r.copy && (
+                    <CopyButton
+                      value={r.value}
+                      label={`Copy ${r.label.toLowerCase()}`}
+                    />
                   )}
                 </div>
-                {r.copy && (
-                  <CopyButton
-                    value={r.value}
-                    label={`Copy ${r.label.toLowerCase()}`}
-                  />
-                )}
-              </div>
+              </RevealItem>
             ))}
 
-            <div className="card flex items-center justify-between gap-4 p-5">
-              <p className="text-xs tracking-wider text-faint uppercase">
-                Elsewhere
-              </p>
-              <ul className="flex gap-2">
-                {socials.map((s) => (
-                  <li key={s.label}>
-                    <a
-                      href={s.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={s.label}
-                      className="btn-icon"
-                    >
-                      <s.icon className="size-4" style={{ color: s.color }} />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Reveal>
+            <RevealItem from="right">
+              <div className="card flex items-center justify-between gap-4 p-5">
+                <p className="text-xs tracking-wider text-faint uppercase">
+                  Elsewhere
+                </p>
+                <ul className="flex gap-2">
+                  {socials.map((s) => (
+                    <li key={s.label}>
+                      <a
+                        href={s.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={s.label}
+                        className="btn-icon"
+                      >
+                        <s.icon className="size-4" style={{ color: s.color }} />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </RevealItem>
+          </RevealGroup>
         </div>
       </section>
 

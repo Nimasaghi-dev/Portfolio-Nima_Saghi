@@ -27,7 +27,7 @@ export function About() {
       <div className="mx-auto grid max-w-6xl grid-cols-1 items-start gap-12 px-gutter lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
         {/* Copy */}
         <div>
-          <Reveal>
+          <Reveal from="left">
             <p className="text-sm font-medium tracking-[0.2em] text-secondary uppercase">
               About me
             </p>
@@ -36,7 +36,7 @@ export function About() {
             </h2>
           </Reveal>
 
-          <Reveal delay={0.05}>
+          <Reveal from="left" delay={0.08}>
             <p className="mt-6 max-w-prose text-pretty text-lg leading-relaxed text-fg/90">
               <Lead />
             </p>
@@ -52,7 +52,7 @@ export function About() {
         </div>
 
         {/* Facts + education */}
-        <Reveal delay={0.1} className="card p-6 sm:p-8">
+        <Reveal from="right" delay={0.12} className="card p-6 sm:p-8">
           <dl className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-1">
             {about.facts.map((f) => (
               <div key={f.label}>
