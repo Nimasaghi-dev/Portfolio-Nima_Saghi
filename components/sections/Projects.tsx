@@ -1,9 +1,14 @@
+import { ProjectsBackdrop } from "@/components/ui/ProjectsBackdrop";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ProjectsGrid } from "@/components/projects/ProjectsGrid";
 
 export function Projects() {
   return (
-    <section id="projects" className="relative scroll-mt-20 py-24 sm:py-32">
+    <section
+      id="projects"
+      className="relative isolate scroll-mt-20 overflow-hidden py-24 sm:py-32"
+    >
+      <ProjectsBackdrop />
       <div className="mx-auto max-w-6xl px-gutter">
         <SectionHeading
           eyebrow="Projects"
