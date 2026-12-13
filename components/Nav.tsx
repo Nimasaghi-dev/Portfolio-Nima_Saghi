@@ -8,6 +8,7 @@ import { nav, socials } from "@/data/portfolio";
 import { useActiveSection, useScrolled, useBodyScrollLock } from "@/lib/hooks";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/ui/Logo";
+import { SectionRibbon } from "@/components/ui/SectionRibbon";
 
 // "top" (the hero) is observed too, so no link stays lit back at the top.
 const navIds = ["top", ...nav.map((n) => n.id)];
@@ -66,7 +67,11 @@ export function Nav() {
                     <motion.span
                       layoutId="nav-pill"
                       className="absolute inset-x-0 -bottom-0.5 h-[2px] bg-accent"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      transition={{
+                        type: "spring",
+                        stiffness: 380,
+                        damping: 32,
+                      }}
                     />
                   )}
                   {item.label}
@@ -115,8 +120,19 @@ export function Nav() {
                   aria-label="Menu"
                   variants={{ open: { x: 0 }, closed: { x: "100%" } }}
                   transition={{ type: "spring", stiffness: 320, damping: 34 }}
-                  className="absolute right-0 top-0 flex h-full w-[80%] max-w-xs flex-col border-l border-line bg-surface p-6"
+                  className="absolute right-0 top-0 isolate flex h-full w-[80%] max-w-xs flex-col overflow-hidden border-l border-line bg-surface p-6"
                 >
+                  {/* Same language as the page: faint grid, soft glow, the ribbon */}
+                  <div
+                    aria-hidden
+                    className="bg-grid pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,#000,transparent_85%)]"
+                  />
+                  <div
+                    aria-hidden
+                    className="pointer-events-none absolute -top-24 -left-24 -z-10 size-72 rounded-full bg-[radial-gradient(closest-side,rgb(169_200_255/0.12),transparent)]"
+                  />
+                  <SectionRibbon side="right" className="w-full opacity-45" />
+
                   <div className="flex items-center justify-between">
                     <Logo />
                     <button
@@ -140,11 +156,12 @@ export function Nav() {
                         <a
                           href={`#${item.id}`}
                           onClick={() => setOpen(false)}
+                          aria-current={active === item.id ? "true" : undefined}
                           className={cn(
-                            "flex items-center border-l-2 px-4 py-3 text-lg transition-colors",
+                            "group relative flex items-center overflow-hidden px-5 py-3.5 text-lg tracking-wide transition-[color,transform] duration-300 hover:translate-x-1 focus-visible:translate-x-1 active:translate-x-1",
                             active === item.id
-                              ? "border-accent text-fg"
-                              : "border-transparent text-muted hover:text-fg",
+                              ? "text-fg"
+                              : "text-muted hover:text-fg focus-visible:text-fg active:text-fg",
                           )}
                         >
                           {item.label}
