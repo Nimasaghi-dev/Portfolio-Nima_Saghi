@@ -1,6 +1,7 @@
 import { Briefcase, MapPin } from "lucide-react";
 import { contributions, employer } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
+import { LineArt } from "@/components/ui/LineArt";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal, RevealGroup, RevealItem } from "@/components/ui/Reveal";
 import { Tag } from "@/components/ui/Tag";
@@ -148,7 +149,8 @@ function Contributions() {
 
 export function Experience() {
   return (
-    <section id="experience" className="relative scroll-mt-20 py-24 sm:py-32">
+    <section id="experience" className="relative isolate scroll-mt-20 overflow-hidden py-24 sm:py-32">
+      <LineArt className="pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-[60%] text-accent opacity-[0.17] [mask-image:linear-gradient(to_left,#000_15%,transparent_85%)]" />
       <div className="mx-auto max-w-6xl px-gutter">
         <SectionHeading
           eyebrow="Experience"

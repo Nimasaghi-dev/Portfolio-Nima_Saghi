@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { useEffect } from "react";
 import { Download } from "lucide-react";
+import { HeroBackdrop } from "@/components/ui/HeroBackdrop";
 import { about, hero, socials } from "@/data/portfolio";
 import { easeOutExpo } from "@/lib/motion";
 import { techColor } from "@/lib/tech-colors";
@@ -95,6 +96,7 @@ export function Hero() {
       className="relative isolate overflow-hidden pt-20"
     >
       <div aria-hidden className="bg-grid absolute inset-0 -z-10" />
+      <HeroBackdrop />
       {/* Soft glow behind the portrait */}
       <div
         aria-hidden
