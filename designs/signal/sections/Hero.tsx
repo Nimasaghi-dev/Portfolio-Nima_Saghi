@@ -124,11 +124,10 @@ function Layer({ code }: { code?: MotionValue<number> }) {
         <div className="absolute inset-0 opacity-[0.13]" style={{ backgroundImage: DIGITS }} />
       )}
 
-      {/* Portrait, cut out and standing on the bottom edge. The photo ends at
-          its right side, so the shoulder fades out there instead of stopping. */}
+      {/* Portrait, cut out and standing on the bottom edge. */}
       <div
         className={cn(
-          "absolute bottom-0 left-1/2 aspect-square h-[62%] -translate-x-1/2 [mask-image:linear-gradient(to_right,#000_84%,transparent_99%)] md:h-[84%]",
+          "absolute bottom-0 left-1/2 aspect-square h-[62%] -translate-x-1/2 md:h-[84%]",
           code && "drop-shadow-[0_0_42px_rgba(30,220,90,0.4)]",
         )}
       >
