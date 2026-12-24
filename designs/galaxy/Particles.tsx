@@ -219,7 +219,7 @@ function glyph(text: string, count: number, rand: () => number, width = 3.4) {
  * place and the colour of a pixel inside the cut-out. Lighter areas get more
  * points, since a dark dot on a black page shows nothing anyway.
  */
-async function portrait(count: number, rand: () => number, size = 4.3) {
+async function portrait(count: number, rand: () => number, size = PORTRAIT_SIZE) {
   const img = new Image();
   img.src = "/galaxy/portrait.webp";
   try {
@@ -361,12 +361,49 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
+/*
+ * The photo itself, on a plane that shares the points' place, size and sway.
+ * It is the same cut-out the points are sampled from, at full size, so the
+ * two line up and one can stand in for the other.
+ */
+const PHOTO = "/nima-cutout.webp";
+
+const photoVertexShader = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const photoFragmentShader = /* glsl */ `
+  varying vec2 vUv;
+  uniform sampler2D uMap;
+  uniform float uOpacity;
+
+  void main() {
+    vec4 c = texture2D(uMap, vUv);
+    // The cut-out runs off the bottom and the right of the picture: those
+    // edges fade out, so the photo has no straight border.
+    float edge = smoothstep(0.0, 0.16, vUv.y) * smoothstep(1.0, 0.93, vUv.x);
+    float alpha = c.a * edge * uOpacity;
+    if (alpha < 0.004) discard;
+    gl_FragColor = vec4(c.rgb, alpha);
+  }
+`;
+
 const EMBER = [new THREE.Color("#ffa51f"), new THREE.Color("#ffd666")];
 const ION = [new THREE.Color("#3b9dff"), new THREE.Color("#8fd2ff")];
 const WHITE = new THREE.Color("#ffffff");
 
 /** Seconds the portrait takes to come together when the page opens. */
 const INTRO = 2.8;
+/** Seconds the assembled points then take to resolve into the photo. */
+const RESOLVE = 1.3;
+/** Share of the way to the next figure over which the photo gives way to points again. */
+const RELEASE = 0.15;
+/** Size of the portrait, in world units. */
+const PORTRAIT_SIZE = 4.3;
 
 type Stop = {
   /** Centre of the section on the page: where its figure is fully formed. */
@@ -456,6 +493,29 @@ export function Particles() {
     renderer.setClearColor(0x000000, 0);
     host.appendChild(renderer.domElement);
 
+    // --- the photo the portrait points resolve into ---------------------
+    const photoMaterial = new THREE.ShaderMaterial({
+      vertexShader: photoVertexShader,
+      fragmentShader: photoFragmentShader,
+      transparent: true,
+      depthWrite: false,
+      depthTest: false,
+      uniforms: { uMap: { value: null }, uOpacity: { value: 0 } },
+    });
+    const photo = new THREE.Mesh(new THREE.PlaneGeometry(PORTRAIT_SIZE, PORTRAIT_SIZE), photoMaterial);
+    photo.visible = false;
+    photo.renderOrder = -1;
+    cloud.add(photo);
+    /** When the photo may start to show: loaded, and the points in place. */
+    let photoLoaded = 0;
+    let settled = 0;
+    new THREE.TextureLoader().load(PHOTO, (texture) => {
+      if (gone) return texture.dispose();
+      texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      photoMaterial.uniforms.uMap.value = texture;
+      photoLoaded = performance.now();
+    });
+
     // --- which figures, and where on the page they belong --------------
     let stops: Stop[] = [];
     function measure() {
@@ -476,6 +536,8 @@ export function Particles() {
     let halfWidth = 1;
     let baseSize = 1;
     const baseOpacity = small ? 0.55 : 0.9;
+    // On a phone the portrait sits behind the text, so the photo stays dim too.
+    const photoOpacity = small ? 0.6 : 1;
     function resize() {
       const w = window.innerWidth;
       const h = window.innerHeight;
@@ -534,6 +596,8 @@ export function Particles() {
           start: performance.now(),
           sent: false,
         };
+      } else {
+        settled = performance.now();
       }
     });
 
@@ -548,6 +612,8 @@ export function Particles() {
       let a: Stop;
       let b: Stop;
       let mix: number;
+      /** How far the scroll has left the portrait, 0 at rest to 1 at RELEASE. */
+      let leaving = 1;
 
       if (intro) {
         const t = (now - intro.start) / 1000 / INTRO;
@@ -561,6 +627,7 @@ export function Particles() {
         if (t >= 1) {
           intro = null;
           segment = -1;
+          settled = now;
         }
       } else {
         // Position between the two nearest figures.
@@ -573,6 +640,7 @@ export function Particles() {
         // Hold each figure for a while around its section, travel in between.
         const raw = Math.min(Math.max((y - a.y) / span, 0), 1);
         mix = Math.min(Math.max((raw - 0.22) / 0.56, 0), 1);
+        if (a.shape === shapes.portrait) leaving = Math.min(raw / RELEASE, 1);
         if (i !== segment) {
           segment = i;
           upload(a.shape, b.shape);
@@ -596,7 +664,19 @@ export function Particles() {
       const fadeA = a.shape.fade ?? 1;
       const fadeB = b.shape.fade ?? 1;
       const fadeAt = fadeB > fadeA ? Math.min(eased * 2, 1) : Math.max(eased * 2 - 1, 0);
-      u.uOpacity.value = baseOpacity * (fadeA + (fadeB - fadeA) * fadeAt);
+
+      // At rest on the hero the points give way to the photo; scrolling hands
+      // the picture back to the points before they set off.
+      let resolved = 0;
+      if (photoLoaded && settled && leaving < 1) {
+        const since = (now - Math.max(photoLoaded, settled)) / 1000 / RESOLVE;
+        const arrived = still ? 1 : Math.min(Math.max(since, 0), 1);
+        const stay = 1 - leaving;
+        resolved = arrived * arrived * (3 - 2 * arrived) * stay * stay * (3 - 2 * stay);
+      }
+      photo.visible = resolved > 0;
+      photoMaterial.uniforms.uOpacity.value = resolved * photoOpacity;
+      u.uOpacity.value = baseOpacity * (fadeA + (fadeB - fadeA) * fadeAt) * (1 - resolved);
 
       pointer.x += (pointer.tx - pointer.x) * 0.05;
       pointer.y += (pointer.ty - pointer.y) * 0.05;
@@ -634,6 +714,9 @@ export function Particles() {
       remeasure.disconnect();
       geometry.dispose();
       material.dispose();
+      photo.geometry.dispose();
+      photoMaterial.uniforms.uMap.value?.dispose();
+      photoMaterial.dispose();
       renderer.dispose();
       renderer.domElement.remove();
     };
