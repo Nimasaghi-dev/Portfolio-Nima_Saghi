@@ -57,7 +57,19 @@ export function Hero() {
   // Once the ink covers everything the paper goes: the two layers do not
   // round to the same pixel, and a hairline of paper showed along the bottom.
   const paper = useTransform(progress, (p) => (p >= 0.995 ? "hidden" : "visible"));
-  const hintOpacity = useTransform(scrollYProgress, [0, 0.25], [1, 0]);
+  // Toward the end of the hero the portrait sinks into the black, so the hero
+  // has no bottom edge and runs straight on into the next section.
+  const sink = useTransform(scrollYProgress, [0.86, 1], [0, 58], { clamp: true });
+  const sinkMask = useTransform(
+    sink,
+    (f) => `linear-gradient(to bottom, #000 ${(100 - f).toFixed(2)}%, transparent ${(100 - f * 0.1).toFixed(2)}%)`,
+  );
+  // The bottom row sits on the hero's lower edge, so it leaves before that edge comes into view.
+  // Written as functions on purpose: given a plain input range, motion hands
+  // scroll-driven opacity to a native scroll timeline, which gets this sticky
+  // section wrong and leaves the opacity at 1.
+  const footer = useTransform(() => 1 - Math.min(Math.max((scrollYProgress.get() - 0.84) / 0.14, 0), 1));
+  const hintOpacity = useTransform(() => 1 - Math.min(Math.max(scrollYProgress.get() / 0.25, 0), 1));
 
   function toggle() {
     const next = !code;
@@ -80,11 +92,14 @@ export function Hero() {
           <Layer />
         </motion.div>
         <motion.div className="absolute inset-0" style={{ clipPath }}>
-          <Layer code={progress} />
+          <Layer code={progress} sinkMask={sinkMask} footer={footer} />
         </motion.div>
 
         {/* Bottom row controls sit above both layers and invert against them. */}
-        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between px-[clamp(1.25rem,3.4vw,3rem)] pb-7 text-white mix-blend-difference">
+        <motion.div
+          style={{ opacity: footer }}
+          className="absolute inset-x-0 bottom-0 flex items-end justify-between px-[clamp(1.25rem,3.4vw,3rem)] pb-7 text-white mix-blend-difference"
+        >
           <span className="hidden md:block md:w-56" />
           <motion.a
             href="#intro"
@@ -111,14 +126,22 @@ export function Hero() {
               />
             </span>
           </button>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
 }
 
 /** `code` is how far the ink side has been revealed; without it this is the paper side. */
-function Layer({ code }: { code?: MotionValue<number> }) {
+function Layer({
+  code,
+  sinkMask,
+  footer,
+}: {
+  code?: MotionValue<number>;
+  sinkMask?: MotionValue<string>;
+  footer?: MotionValue<number>;
+}) {
   const Heading = code ? "div" : "h1";
 
   return (
@@ -127,7 +150,11 @@ function Layer({ code }: { code?: MotionValue<number> }) {
       className={cn("absolute inset-0 overflow-hidden", code ? "bg-ink text-[#fdfdfb]" : "bg-paper text-[#0a0a0a]")}
     >
       {code ? (
-        <Rain part="head" when={code} className="absolute inset-0 block size-full opacity-55" />
+        <>
+          {/* Same grid lines as the rest of the page, which the hero would otherwise hide. */}
+          <div className="guides absolute!" />
+          <Rain part="head" when={code} className="absolute inset-0 block size-full opacity-55" />
+        </>
       ) : (
         <div className="absolute inset-0 opacity-[0.13]" style={{ backgroundImage: DIGITS }} />
       )}
@@ -135,26 +162,28 @@ function Layer({ code }: { code?: MotionValue<number> }) {
       {/* Portrait, cut out and set close: the head fills the gap in the headline
           and the shoulders run off the bottom edge. Shifted a touch so the
           face, not the photo, sits on the centre line. */}
-      <div
-        className={cn(
-          "absolute bottom-0 left-1/2 aspect-square h-[80%] -translate-x-[47.5%] translate-y-[22%] md:h-[min(121vh,86vw)] md:translate-y-[27%]",
-          code && "drop-shadow-[0_0_42px_rgba(30,220,90,0.4)]",
-        )}
-      >
-        {code ? (
-          // The green-screen version is its own file: tinting a portrait this
-          // size with CSS filters and blend modes renders blurred on wide screens.
-          <>
-            <Image src={CUTOUT_CODE} alt="" fill sizes="(min-width: 768px) 121vh, 80vh" />
-            <div
-              className="absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(0,0,0,0.38)_0_1px,transparent_1px_4px)]"
-              style={{ maskImage: `url(${CUTOUT_CODE})`, maskSize: "100% 100%", WebkitMaskImage: `url(${CUTOUT_CODE})`, WebkitMaskSize: "100% 100%" }}
-            />
-          </>
-        ) : (
-          <Image src={CUTOUT} alt={`Portrait of ${site.name}`} fill priority sizes="(min-width: 768px) 121vh, 80vh" />
-        )}
-      </div>
+      <motion.div className="absolute inset-0" style={sinkMask ? { maskImage: sinkMask, WebkitMaskImage: sinkMask } : undefined}>
+        <div
+          className={cn(
+            "absolute bottom-0 left-1/2 aspect-square h-[80%] -translate-x-[47.5%] translate-y-[22%] md:h-[min(121vh,86vw)] md:translate-y-[27%]",
+            code && "drop-shadow-[0_0_42px_rgba(30,220,90,0.4)]",
+          )}
+        >
+          {code ? (
+            // The green-screen version is its own file: tinting a portrait this
+            // size with CSS filters and blend modes renders blurred on wide screens.
+            <>
+              <Image src={CUTOUT_CODE} alt="" fill priority sizes="(min-width: 768px) 121vh, 80vh" />
+              <div
+                className="absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(0,0,0,0.38)_0_1px,transparent_1px_4px)]"
+                style={{ maskImage: `url(${CUTOUT_CODE})`, maskSize: "100% 100%", WebkitMaskImage: `url(${CUTOUT_CODE})`, WebkitMaskSize: "100% 100%" }}
+              />
+            </>
+          ) : (
+            <Image src={CUTOUT} alt={`Portrait of ${site.name}`} fill priority sizes="(min-width: 768px) 121vh, 80vh" />
+          )}
+        </div>
+      </motion.div>
 
       <Heading className="absolute inset-x-0 top-24 px-5 text-center text-[7.4vw] font-extrabold uppercase leading-[0.88] tracking-[-0.039em] md:inset-0 md:top-0 md:grid md:grid-cols-[1fr_clamp(16rem,27vw,27rem)_1fr] md:items-center md:gap-[2.2vw] md:px-[4.5vw] md:text-[clamp(2.2rem,4.7vw,4.9rem)]">
         {!code && <span className="sr-only">{site.name}. </span>}
@@ -174,13 +203,16 @@ function Layer({ code }: { code?: MotionValue<number> }) {
         </span>
       </Heading>
 
-      <p className="tagline absolute bottom-7 left-[clamp(1.25rem,3.4vw,3rem)] hidden gap-3 md:flex">
+      <motion.p
+        style={{ opacity: footer }}
+        className="tagline absolute bottom-7 left-[clamp(1.25rem,3.4vw,3rem)] hidden gap-3 md:flex"
+      >
         <span className="pulse-dot mt-[5px] size-1.5 rounded-full bg-signal text-signal" />
         <span>
           <span className="block font-bold">{site.role}</span>
           <span className="block opacity-60">{site.location}</span>
         </span>
-      </p>
+      </motion.p>
     </div>
   );
 }

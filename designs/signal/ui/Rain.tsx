@@ -32,7 +32,7 @@ const GLYPHS = "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅ�
 const STEP = 58;
 
 const views = new Set<View>();
-const field = { cell: 18, cols: 0, rows: 0, headRows: 0, tick: 0, drops: [] as Drop[][] };
+const field = { cell: 18, cols: 0, rows: 0, headHeight: 0, tick: 0, drops: [] as Drop[][] };
 let frame = 0;
 let last = 0;
 
@@ -56,9 +56,8 @@ function layout() {
   for (const view of views) heights[view.part] = view.canvas.clientHeight;
   const cell = window.innerWidth < 768 ? 14 : 18;
   const cols = Math.ceil(window.innerWidth / cell);
-  const headRows = Math.ceil(heights.head / cell);
-  const rows = headRows + Math.ceil(heights.tail / cell);
-  field.headRows = headRows;
+  const rows = Math.ceil((heights.head + heights.tail) / cell);
+  field.headHeight = heights.head;
   if (cell === field.cell && cols === field.cols && rows === field.rows) return;
   Object.assign(field, { cell, cols, rows });
   field.drops = Array.from({ length: cols }, () => [newDrop(rows, true), newDrop(rows, true)]);
@@ -91,8 +90,11 @@ function draw(view: View) {
   view.dirty = true;
 
   const { cell, tick } = field;
-  const first = view.part === "tail" ? field.headRows : 0;
-  const lastRow = first + Math.ceil(h / cell);
+  // The tail starts where the head stops, to the pixel: rows stay on one grid
+  // across the join, and a glyph cut off by the head is finished by the tail.
+  const offset = view.part === "tail" ? field.headHeight : 0;
+  const first = Math.floor(offset / cell);
+  const lastRow = Math.ceil((offset + h) / cell);
   ctx.font = `${cell - 2}px ui-monospace, "MS Gothic", "Osaka-Mono", monospace`;
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
@@ -110,7 +112,7 @@ function draw(view: View) {
         const fade = 1 - k / drop.length;
         ctx.globalAlpha = k === 0 ? 1 : fade * fade * 0.85;
         ctx.fillStyle = k === 0 ? "#e4ffec" : "#1edc5a";
-        ctx.fillText(glyph, x, (row - first) * cell);
+        ctx.fillText(glyph, x, row * cell - offset);
       }
     }
   }
