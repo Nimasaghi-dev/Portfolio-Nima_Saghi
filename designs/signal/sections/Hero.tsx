@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 
 /** The portrait with its background removed, so it can stand free on either side. */
 const CUTOUT = "/nima-cutout.webp";
+const CUTOUT_CODE = "/nima-cutout-code.webp";
 
 /** Faint field of binary digits behind the paper half of the hero. */
 const DIGITS = `url("data:image/svg+xml,${encodeURIComponent(
@@ -124,25 +125,27 @@ function Layer({ code }: { code?: MotionValue<number> }) {
         <div className="absolute inset-0 opacity-[0.13]" style={{ backgroundImage: DIGITS }} />
       )}
 
-      {/* Portrait, cut out and standing on the bottom edge. */}
+      {/* Portrait, cut out and set close: the head fills the gap in the headline
+          and the shoulders run off the bottom edge. Shifted a touch so the
+          face, not the photo, sits on the centre line. */}
       <div
         className={cn(
-          "absolute bottom-0 left-1/2 aspect-square h-[62%] -translate-x-1/2 md:h-[84%]",
+          "absolute bottom-0 left-1/2 aspect-square h-[80%] -translate-x-[47.5%] translate-y-[22%] md:h-[min(121vh,86vw)] md:translate-y-[27%]",
           code && "drop-shadow-[0_0_42px_rgba(30,220,90,0.4)]",
         )}
       >
         {code ? (
-          // Green screen treatment, clipped to the outline of the portrait.
-          <div
-            className="absolute inset-0 isolate"
-            style={{ maskImage: `url(${CUTOUT})`, maskSize: "100% 100%", WebkitMaskImage: `url(${CUTOUT})`, WebkitMaskSize: "100% 100%" }}
-          >
-            <Image src={CUTOUT} alt="" fill sizes="(min-width: 768px) 84vh, 62vh" className="brightness-90 contrast-125 grayscale" />
-            <div className="absolute inset-0 bg-signal mix-blend-multiply" />
-            <div className="absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(0,0,0,0.38)_0_1px,transparent_1px_4px)]" />
-          </div>
+          // The green-screen version is its own file: tinting a portrait this
+          // size with CSS filters and blend modes renders blurred on wide screens.
+          <>
+            <Image src={CUTOUT_CODE} alt="" fill sizes="(min-width: 768px) 121vh, 80vh" />
+            <div
+              className="absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(0,0,0,0.38)_0_1px,transparent_1px_4px)]"
+              style={{ maskImage: `url(${CUTOUT_CODE})`, maskSize: "100% 100%", WebkitMaskImage: `url(${CUTOUT_CODE})`, WebkitMaskSize: "100% 100%" }}
+            />
+          </>
         ) : (
-          <Image src={CUTOUT} alt={`Portrait of ${site.name}`} fill priority sizes="(min-width: 768px) 84vh, 62vh" />
+          <Image src={CUTOUT} alt={`Portrait of ${site.name}`} fill priority sizes="(min-width: 768px) 121vh, 80vh" />
         )}
       </div>
 
