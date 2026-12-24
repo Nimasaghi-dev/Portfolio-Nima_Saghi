@@ -34,9 +34,11 @@ function wipe(progress: number) {
       edge +
       4.2 * Math.sin(t * Math.PI * 2.2 + progress * 5) +
       1.6 * Math.sin(t * Math.PI * 5.4 - progress * 3);
-    points.push(`${x.toFixed(2)}% ${(t * 100).toFixed(2)}%`);
+    // Overshoots top and bottom: ending exactly on the edge leaves a hairline
+    // of the paper layer showing along the bottom of the screen.
+    points.push(`${x.toFixed(2)}% ${(t * 104 - 2).toFixed(2)}%`);
   }
-  return `polygon(${points.join(",")},100% 100%,100% 0%)`;
+  return `polygon(${points.join(",")},102% 102%,102% -2%)`;
 }
 
 /**
@@ -52,6 +54,9 @@ export function Hero() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const progress = useTransform(() => Math.max(Math.min(scrollYProgress.get() / 0.85, 1), manual.get()));
   const clipPath = useTransform(progress, wipe);
+  // Once the ink covers everything the paper goes: the two layers do not
+  // round to the same pixel, and a hairline of paper showed along the bottom.
+  const paper = useTransform(progress, (p) => (p >= 0.995 ? "hidden" : "visible"));
   const hintOpacity = useTransform(scrollYProgress, [0, 0.25], [1, 0]);
 
   function toggle() {
@@ -71,7 +76,9 @@ export function Hero() {
       className="relative z-10 h-[210vh]"
     >
       <div className="sticky top-0 h-dvh overflow-hidden">
-        <Layer />
+        <motion.div className="absolute inset-0" style={{ visibility: paper }}>
+          <Layer />
+        </motion.div>
         <motion.div className="absolute inset-0" style={{ clipPath }}>
           <Layer code={progress} />
         </motion.div>
