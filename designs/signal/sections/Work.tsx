@@ -1,5 +1,5 @@
 import { contributions } from "@/data/portfolio";
-import { Label, Line, Section } from "@/components/ui/primitives";
+import { Label, Line, Section } from "@/designs/signal/ui/primitives";
 
 /** Engineering contributions as a ruled list: what was built, why, and with what. */
 export function Work() {

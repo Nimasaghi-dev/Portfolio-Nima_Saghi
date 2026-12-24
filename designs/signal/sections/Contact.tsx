@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { cta, site, socials } from "@/data/portfolio";
-import { Label, Line, Pill, RotatingBadge, Section } from "@/components/ui/primitives";
+import { Label, Line, Pill, RotatingBadge, Section } from "@/designs/signal/ui/primitives";
 import { CopyButton } from "@/components/contact/CopyButton";
 
 const profiles = socials.filter((s) => s.href.startsWith("http"));
@@ -90,6 +90,12 @@ export function Contact() {
             </p>
             <p className="tagline mt-2 text-fg/45">
               © {new Date().getFullYear()} {site.name}
+            </p>
+            <p className="mt-4 text-sm text-fg/55">
+              One content file, two designs. This is Signal.{" "}
+              <a href="/galaxy" className="border-b border-fg/30 text-fg/80 transition-colors hover:border-accent hover:text-accent">
+                See Galaxy
+              </a>
             </p>
           </div>
         </div>

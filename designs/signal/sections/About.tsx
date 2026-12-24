@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { about, education } from "@/data/portfolio";
-import { Label, Section } from "@/components/ui/primitives";
+import { Label, Section } from "@/designs/signal/ui/primitives";
 import { cn } from "@/lib/utils";
 
 type Word = { text: string; accent: boolean };

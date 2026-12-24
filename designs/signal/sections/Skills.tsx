@@ -1,5 +1,5 @@
 import { about, skills } from "@/data/portfolio";
-import { Label, Line, RotatingBadge, Section } from "@/components/ui/primitives";
+import { Label, Line, RotatingBadge, Section } from "@/designs/signal/ui/primitives";
 
 /** The toolbox, on the loudest background of the page. */
 export function Skills() {

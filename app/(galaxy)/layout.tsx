@@ -1,19 +1,43 @@
 import type { Metadata, Viewport } from "next";
-import { Inter_Tight, Orbitron } from "next/font/google";
+import { Archivo, Instrument_Serif, JetBrains_Mono, Jost, Poppins } from "next/font/google";
 import { site } from "@/data/portfolio";
-import { Providers } from "./providers";
-import "./globals.css";
+import { Providers } from "@/app/providers";
+import "@/designs/galaxy/galaxy.css";
 
-// Tight grotesque for everything that is read.
-const interTight = Inter_Tight({
-  variable: "--font-inter-tight",
+const poppins = Poppins({
+  variable: "--font-poppins",
+  weight: ["300", "400", "500", "600", "700"],
   subsets: ["latin"],
   display: "swap",
 });
 
-// Wide techno face, used only for the accent words and the wordmark.
-const orbitron = Orbitron({
-  variable: "--font-orbitron",
+// Wide, engineered grotesque for the hero name: its flat, angular cuts echo the ribbons.
+const archivo = Archivo({
+  variable: "--font-archivo",
+  weight: "variable",
+  axes: ["wdth"],
+  subsets: ["latin"],
+  display: "swap",
+});
+
+// Editorial serif for the galaxy headline.
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  weight: "400",
+  style: ["normal", "italic"],
+  subsets: ["latin"],
+  display: "swap",
+});
+
+// Futura-style geometric face for the logotype (space-age, pairs with Poppins).
+const jost = Jost({
+  variable: "--font-jost",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
   display: "swap",
 });
@@ -62,7 +86,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#030303",
+  themeColor: "#0a0a0a",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -75,10 +99,9 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      data-theme="hero"
-      className={`${interTight.variable} ${orbitron.variable} antialiased`}
+      className={`${poppins.variable} ${archivo.variable} ${instrumentSerif.variable} ${jost.variable} ${jetbrainsMono.variable} antialiased`}
     >
-      <body className="min-h-dvh">
+      <body className="min-h-dvh bg-bg text-fg">
         {/* Without JS, scroll-reveal elements would stay at opacity 0 - force them visible. */}
         <noscript>
           <style>{`[style*="opacity:0"],[style*="opacity: 0"]{opacity:1!important;transform:none!important}`}</style>

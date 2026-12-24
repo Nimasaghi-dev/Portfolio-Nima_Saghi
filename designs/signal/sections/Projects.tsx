@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { projects } from "@/data/portfolio";
-import { Label, Line, Section } from "@/components/ui/primitives";
+import { Label, Line, Section } from "@/designs/signal/ui/primitives";
 import { cn } from "@/lib/utils";
 
 const pad = (n: number) => String(n).padStart(2, "0");

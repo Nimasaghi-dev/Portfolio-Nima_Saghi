@@ -5,7 +5,8 @@ import { AnimatePresence, motion, useMotionValue, useScroll, useSpring } from "m
 import { ArrowUpRight, X } from "lucide-react";
 import { nav, site, socials } from "@/data/portfolio";
 import { useBodyScrollLock } from "@/lib/hooks";
-import { Logo } from "@/components/ui/Logo";
+import { Logo } from "@/designs/signal/ui/Logo";
+import { DesignSwitch } from "@/components/DesignSwitch";
 
 type Active = { id: string; index: string; label: string };
 
@@ -74,7 +75,14 @@ export function Chrome() {
       <header className="chrome pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-between px-[clamp(1.25rem,3.4vw,3rem)] py-5 md:py-7">
         <Logo className="pointer-events-auto" />
         <div className="pointer-events-auto flex items-center gap-8">
-          <nav aria-label="Profiles" className="hidden items-center gap-8 md:flex">
+          <DesignSwitch
+            current="signal"
+            className="hidden md:flex items-center rounded-full border border-fg/25 p-[3px]"
+            linkClassName="tagline rounded-full px-3 py-1.5 font-semibold tracking-[0.06em] transition-colors"
+            activeClassName="bg-fg text-bg"
+            inactiveClassName="text-fg hover:bg-fg/15"
+          />
+          <nav aria-label="Profiles" className="hidden items-center gap-8 lg:flex">
             {quickLinks.map((s) => (
               <a
                 key={s.label}
@@ -141,6 +149,13 @@ export function Chrome() {
           >
             <div className="flex items-center justify-between px-[clamp(1.25rem,2.3vw,2rem)] py-4">
               <p className="label !text-[#ededed]/50">Navigate</p>
+              <DesignSwitch
+                current="signal"
+                className="flex items-center rounded-full border border-[#ededed]/25 p-[3px] md:hidden"
+                linkClassName="tagline rounded-full px-3 py-1.5 font-semibold tracking-[0.06em] transition-colors"
+                activeClassName="bg-[#ededed] text-[#030303]"
+                inactiveClassName="text-[#ededed] hover:bg-[#ededed]/15"
+              />
               <button
                 type="button"
                 onClick={close}

@@ -1,5 +1,5 @@
 import { employer, hero } from "@/data/portfolio";
-import { Label, Line, Section } from "@/components/ui/primitives";
+import { Label, Line, Section } from "@/designs/signal/ui/primitives";
 import { cn } from "@/lib/utils";
 
 const LETTERS = ["A", "B", "C", "D"];

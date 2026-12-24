@@ -91,6 +91,26 @@ export const nav = [
   { id: "contact", label: "Contact" },
 ] as const;
 
+/** Section links of the Galaxy design, which has no separate Work section. */
+export const galaxyNav = [
+  { id: "experience", label: "Experience" },
+  { id: "projects", label: "Projects" },
+  { id: "skills", label: "Skills" },
+  { id: "about", label: "About" },
+  { id: "contact", label: "Contact" },
+] as const;
+
+/* ------------------------------------------------------------------ *
+ * Designs - the same content, drawn two ways. The first is the        *
+ * default and lives at "/"; each of the others has its own route.     *
+ * ------------------------------------------------------------------ */
+export const designs = [
+  { id: "signal", label: "Signal", href: "/" },
+  { id: "galaxy", label: "Galaxy", href: "/galaxy" },
+] as const;
+
+export type DesignId = (typeof designs)[number]["id"];
+
 /* ------------------------------------------------------------------ *
  * Professional experience                                             *
  * ------------------------------------------------------------------ */

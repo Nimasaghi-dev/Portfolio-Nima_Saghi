@@ -1,5 +1,5 @@
 import { hero } from "@/data/portfolio";
-import { Label, Line, Pill, Section } from "@/components/ui/primitives";
+import { Label, Line, Pill, Section } from "@/designs/signal/ui/primitives";
 
 /** The one-sentence answer to "what do you do", with the two main actions. */
 export function Intro() {
