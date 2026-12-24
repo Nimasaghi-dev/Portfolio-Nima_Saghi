@@ -163,26 +163,30 @@ export function Experience() {
 
 export function Work() {
   return (
-    <section id="work" data-shape="dust" className="g-section">
-      <div className="g-wrap">
-        <Rise>
-          <h2 className="g-big">
-            <span className="g-outline">Selected</span> work
-          </h2>
-        </Rise>
-        <div className="mt-14 grid gap-x-16 gap-y-12 md:grid-cols-2">
-          {contributions.map((item, i) => (
-            <Rise key={item.area} delay={(i % 2) * 0.08}>
-              <article className="border-t border-white/20 pt-6">
-                <h3 className="font-display text-[clamp(1.6rem,2.4vw,2.125rem)] font-medium uppercase leading-tight text-white">
-                  {item.area}
-                </h3>
-                <p className="mt-3 text-xl font-extralight leading-snug text-mist">{item.problem}</p>
-                <p className="mt-3 text-lg font-medium leading-snug text-white">{item.contribution}</p>
-                <p className="mt-4 text-sm tracking-[0.06em] text-mist/70">{item.skills.join(" / ")}</p>
-              </article>
-            </Rise>
-          ))}
+    <section id="work" data-shape="cube" className="g-section">
+      {/* One column, so the cube has the other half and no dots run behind the text. */}
+      <div className="g-wrap grid lg:grid-cols-2">
+        <div>
+          <Rise>
+            <h2 className="g-big">
+              <span className="g-outline block">Selected</span>
+              <span className="block">work</span>
+            </h2>
+          </Rise>
+          <div className="mt-12 space-y-12">
+            {contributions.map((item) => (
+              <Rise key={item.area}>
+                <article className="border-t border-white/20 pt-6">
+                  <h3 className="font-display text-[clamp(1.6rem,2.4vw,2.125rem)] font-medium uppercase leading-tight text-white">
+                    {item.area}
+                  </h3>
+                  <p className="mt-3 text-xl font-light leading-snug text-mist">{item.problem}</p>
+                  <p className="mt-3 text-lg font-medium leading-snug text-white">{item.contribution}</p>
+                  <p className="mt-4 text-sm tracking-[0.06em] text-mist/80">{item.skills.join(" / ")}</p>
+                </article>
+              </Rise>
+            ))}
+          </div>
         </div>
       </div>
     </section>

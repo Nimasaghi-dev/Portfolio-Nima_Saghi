@@ -12,10 +12,12 @@ import * as THREE from "three";
  * the screen and the one below it.
  */
 
-type ShapeName = "portrait" | "void" | "dust" | "globe" | "code" | "stack" | "knot" | "at";
+type ShapeName = "portrait" | "dust" | "globe" | "code" | "cube" | "stack" | "knot" | "spiral" | "at";
 
 type Shape = {
   points: Float32Array;
+  /** Per-point RGB. Without it the points keep the ember/ion/white palette. */
+  colors?: Float32Array;
   /** Horizontal position, as a fraction of half the visible width. */
   anchor: number;
   /** Turns continuously if true; otherwise only sways, so it stays readable. */
@@ -23,12 +25,26 @@ type Shape = {
   tilt: number;
   /** Vertical offset in world units, to keep a figure clear of the text. */
   lift: number;
+  /** Radians per second when spinning. Default 0.12. */
+  spinRate?: number;
   /** How far a figure that does not spin sways, in radians. Default 0.32. */
   sway?: number;
   /** Point size multiplier: finer points resolve more detail. Default 1. */
   grain?: number;
   /** Opacity multiplier, to let a section's own artwork lead. Default 1. */
   fade?: number;
+  /** Share of the points that are drawn at all. Default 0.45. */
+  density?: number;
+  /** How far each point drifts around its place. Default 0.018. */
+  jitter?: number;
+  /** How deeply the points flicker, 0 to 1. Default 0.9. */
+  twinkle?: number;
+  /**
+   * Sits on its section and scrolls with it, instead of staying put in the
+   * window. The number is the height of the section in the figure's own
+   * units, which fixes its size on screen.
+   */
+  follows?: number;
 };
 
 const TAU = Math.PI * 2;
@@ -88,6 +104,23 @@ function globe(count: number, rand: () => number) {
   });
 }
 
+/** A cube built from 27 smaller ones: pieces of work that add up. */
+function cube(count: number, rand: () => number) {
+  const half = 1.15;
+  const lines = [-1, -1 / 3, 1 / 3, 1];
+  return fill(count, (_, out) => {
+    const axis = Math.floor(rand() * 3);
+    // Extra weight on the twelve outer edges keeps the outline crisp.
+    const outer = rand() < 0.4;
+    const pick = () => (outer ? (rand() < 0.5 ? -1 : 1) : lines[Math.floor(rand() * 4)]);
+    const p = [pick(), pick(), pick()];
+    p[axis] = rand() * 2 - 1;
+    out[0] = p[0] * half + gaussian(rand) * 0.008;
+    out[1] = p[1] * half + gaussian(rand) * 0.008;
+    out[2] = p[2] * half + gaussian(rand) * 0.008;
+  });
+}
+
 /** Three stacked plates: the layers of a stack. */
 function stack(count: number, rand: () => number) {
   return fill(count, (i, out) => {
@@ -120,6 +153,38 @@ function knot(count: number, rand: () => number) {
   });
 }
 
+/*
+ * The spiral of the solar-system scene (three/GalaxyScene.tsx), with the same
+ * arms and colours, so that this cloud can stand in for that scene's stars
+ * and carry them on to the next section. Keep the numbers in step with it.
+ */
+const SPIRAL_RADIUS = 5.2;
+/** Height that scene's camera sees at the galaxy's distance, in its units. */
+const SPIRAL_VIEW = 2 * Math.tan((42 * Math.PI) / 360) * Math.hypot(3.6, 7);
+const SPIRAL_TILT = Math.atan2(3.6, 7);
+
+function spiral(count: number, rand: () => number) {
+  const colors = new Float32Array(count * 3);
+  const core = new THREE.Color("#fff1dc");
+  const mid = new THREE.Color("#ff8a4a");
+  const edge = new THREE.Color("#4f7fd8");
+  const c = new THREE.Color();
+  const off = (spread: number) => Math.pow(rand(), 2.6) * (rand() < 0.5 ? 1 : -1) * spread;
+  const points = fill(count, (i, out) => {
+    const r = Math.pow(rand(), 1.4) * SPIRAL_RADIUS;
+    const angle = ((i % 3) / 3) * TAU + r * 1.1;
+    const spread = 0.22 + r * 0.1;
+    out[0] = Math.cos(angle) * r + off(spread);
+    out[1] = off(spread * 0.35);
+    out[2] = Math.sin(angle) * r + off(spread);
+    const t = r / SPIRAL_RADIUS;
+    if (t < 0.3) c.copy(core).lerp(mid, t / 0.3);
+    else c.copy(mid).lerp(edge, (t - 0.3) / 0.7);
+    colors.set([c.r, c.g, c.b], i * 3);
+  });
+  return { points, colors };
+}
+
 /** Points sampled from text drawn on a canvas, with a little depth. */
 function glyph(text: string, count: number, rand: () => number, width = 3.4) {
   const w = 512;
@@ -149,13 +214,13 @@ function glyph(text: string, count: number, rand: () => number, width = 3.4) {
 }
 
 /**
- * Points sampled from the portrait in /public/galaxy/portrait.png: alpha is
- * the cut-out of the person, RGB the brightness. Lighter areas get more
- * points, so the face is drawn by density rather than by colour.
+ * The portrait in /public/galaxy/portrait.webp as points: each one takes the
+ * place and the colour of a pixel inside the cut-out. Lighter areas get more
+ * points, since a dark dot on a black page shows nothing anyway.
  */
 async function portrait(count: number, rand: () => number, size = 4.3) {
   const img = new Image();
-  img.src = "/galaxy/portrait.png";
+  img.src = "/galaxy/portrait.webp";
   try {
     await img.decode();
   } catch {
@@ -173,18 +238,17 @@ async function portrait(count: number, rand: () => number, size = 4.3) {
 
   // Running total of weights, so a pixel can be drawn in proportion to its weight.
   const total = new Float32Array(w * h);
-  const light = new Float32Array(w * h);
   let sum = 0;
   for (let p = 0; p < w * h; p++) {
-    const lum = data[p * 4] / 255;
-    light[p] = lum;
-    sum += (data[p * 4 + 3] / 255) * (0.035 + Math.pow(lum, 2.1));
+    const lum = (0.2126 * data[p * 4] + 0.7152 * data[p * 4 + 1] + 0.0722 * data[p * 4 + 2]) / 255;
+    sum += (data[p * 4 + 3] / 255) * (0.16 + lum);
     total[p] = sum;
   }
   if (sum === 0) return null;
 
   const scale = size / h;
-  return fill(count, (_, out) => {
+  const colors = new Float32Array(count * 3);
+  const points = fill(count, (i, out) => {
     const target = rand() * sum;
     let lo = 0;
     let hi = w * h - 1;
@@ -195,23 +259,51 @@ async function portrait(count: number, rand: () => number, size = 4.3) {
     }
     out[0] = ((lo % w) + rand() - w / 2) * scale;
     out[1] = -(Math.floor(lo / w) + rand() - h / 2) * scale;
-    // Lighter areas sit a little forward, so the sway gives the face some relief.
-    out[2] = (light[lo] - 0.5) * 0.45 + gaussian(rand) * 0.03;
+    out[2] = gaussian(rand) * 0.02;
+    // Lifted a little, so the dark shirt still reads against black.
+    for (let k = 0; k < 3; k++) colors[i * 3 + k] = Math.min(1, (data[lo * 4 + k] / 255) * 1.22 + 0.05);
   });
+  return { points, colors };
 }
 
 function buildShapes(count: number): Record<ShapeName, Shape> {
   const rand = mulberry32(20261224);
   return {
-    // Scattered until the photo has loaded; see the effect below.
-    portrait: { points: dust(count, rand), anchor: 0.42, spins: false, tilt: 0, lift: -0.1, sway: 0.14, grain: 0.62 },
-    void: { points: dust(count, rand), anchor: 0, spins: true, tilt: 0.2, lift: 0, fade: 0.16 },
+    // Invisible until the photo has loaded; see the effect below.
+    portrait: {
+      points: dust(count, rand),
+      anchor: 0.42,
+      spins: false,
+      tilt: 0,
+      lift: -0.1,
+      sway: 0.06,
+      grain: 0.42,
+      density: 1,
+      jitter: 0.004,
+      twinkle: 0.3,
+      fade: 0,
+    },
     dust: { points: dust(count, rand), anchor: 0, spins: true, tilt: 0.2, lift: 0 },
     globe: { points: globe(count, rand), anchor: -0.5, spins: true, tilt: 0.35, lift: 0 },
     code: { points: glyph("</>", count, rand, 4.6), anchor: 0.5, spins: false, tilt: 0, lift: 0 },
+    cube: { points: cube(count, rand), anchor: 0.52, spins: true, tilt: 0.5, lift: 0, grain: 0.8 },
     stack: { points: stack(count, rand), anchor: -0.5, spins: true, tilt: 0.45, lift: 0.2 },
     knot: { points: knot(count, rand), anchor: 0.15, spins: true, tilt: 0.2, lift: -0.3 },
-    at: { points: glyph("@", count, rand, 5.2), anchor: 0.42, spins: false, tilt: 0, lift: -0.55 },
+    // Hidden while its section is on screen: the real scene is there. It only
+    // shows once the points set off for the next figure.
+    spiral: {
+      ...spiral(count, rand),
+      anchor: 0,
+      spins: true,
+      spinRate: 0.02,
+      tilt: SPIRAL_TILT,
+      lift: 0,
+      grain: 0.75,
+      density: 0.8,
+      fade: 0,
+      follows: SPIRAL_VIEW,
+    },
+    at: { points: glyph("@", count, rand, 3.8), anchor: 0.5, spins: false, tilt: 0, lift: 1.5 },
   };
 }
 
@@ -219,10 +311,14 @@ const vertexShader = /* glsl */ `
   attribute vec3 aFrom;
   attribute vec3 aTo;
   attribute vec4 aSeed;
-  attribute vec3 aColor;
+  attribute vec3 aColorFrom;
+  attribute vec3 aColorTo;
   uniform float uMix;
   uniform float uTime;
   uniform float uSize;
+  uniform float uJitter;
+  uniform float uDensity;
+  uniform float uTwinkle;
   varying vec3 vColor;
   varying float vAlpha;
 
@@ -232,7 +328,7 @@ const vertexShader = /* glsl */ `
     vec3 p = mix(aFrom, aTo, m);
     // Mid-flight the figure bursts apart, then pulls back together.
     p += aSeed.xyz * sin(m * 3.14159) * 1.15;
-    p += 0.018 * vec3(
+    p += uJitter * vec3(
       sin(uTime * 0.9 + aSeed.w * 40.0),
       cos(uTime * 0.7 + aSeed.x * 40.0),
       sin(uTime * 0.8 + aSeed.y * 40.0)
@@ -240,8 +336,12 @@ const vertexShader = /* glsl */ `
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
     gl_PointSize = uSize * (0.4 + aSeed.w * aSeed.w * 1.1) / -mv.z;
-    vColor = aColor;
-    vAlpha = 0.55 + 0.45 * sin(uTime * 1.3 + aSeed.w * 60.0);
+    vColor = mix(aColorFrom, aColorTo, m);
+    // A fixed order in which points drop out as a figure asks for fewer.
+    float rank = fract(aSeed.w * 91.7);
+    float shown = 1.0 - smoothstep(uDensity, uDensity + 0.06, rank);
+    float flicker = 1.0 - uTwinkle * (0.5 - 0.5 * sin(uTime * 1.3 + aSeed.w * 60.0));
+    vAlpha = shown * flicker;
   }
 `;
 
@@ -253,14 +353,20 @@ const fragmentShader = /* glsl */ `
   void main() {
     float d = length(gl_PointCoord - 0.5);
     float disc = smoothstep(0.5, 0.18, d);
-    if (disc < 0.02) discard;
-    gl_FragColor = vec4(vColor * 1.12, disc * vAlpha * uOpacity);
+    float alpha = disc * vAlpha * uOpacity;
+    if (alpha < 0.02) discard;
+    gl_FragColor = vec4(vColor * 1.12, alpha);
   }
 `;
 
 const EMBER = [new THREE.Color("#ffa51f"), new THREE.Color("#ffd666")];
 const ION = [new THREE.Color("#3b9dff"), new THREE.Color("#8fd2ff")];
 const WHITE = new THREE.Color("#ffffff");
+
+/** Seconds the portrait takes to come together when the page opens. */
+const INTRO = 2.8;
+
+type Stop = { y: number; height: number; shape: Shape };
 
 export function Particles() {
   const mount = useRef<HTMLDivElement>(null);
@@ -278,12 +384,14 @@ export function Particles() {
 
     const small = window.matchMedia("(max-width: 63.99rem)").matches;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const count = small ? 10000 : 26000;
+    const count = small ? 26000 : 64000;
     const shapes = buildShapes(count);
+    // On a phone the cube sits behind the text, so it steps back.
+    if (small) shapes.cube.fade = 0.4;
 
     const rand = mulberry32(7);
     const seeds = new Float32Array(count * 4);
-    const colors = new Float32Array(count * 3);
+    const palette = new Float32Array(count * 3);
     const color = new THREE.Color();
     for (let i = 0; i < count; i++) {
       // Random unit-ish direction for the burst, plus a 0..1 seed.
@@ -295,17 +403,21 @@ export function Particles() {
       if (pick < 0.52) color.copy(EMBER[0]).lerp(EMBER[1], rand());
       else if (pick < 0.84) color.copy(ION[0]).lerp(ION[1], rand());
       else color.copy(WHITE);
-      colors.set([color.r, color.g, color.b], i * 3);
+      palette.set([color.r, color.g, color.b], i * 3);
     }
 
     const geometry = new THREE.BufferGeometry();
-    const from = new THREE.BufferAttribute(new Float32Array(count * 3), 3);
-    const to = new THREE.BufferAttribute(new Float32Array(count * 3), 3);
+    const attribute = () => new THREE.BufferAttribute(new Float32Array(count * 3), 3);
+    const from = attribute();
+    const to = attribute();
+    const colorFrom = attribute();
+    const colorTo = attribute();
     geometry.setAttribute("position", new THREE.BufferAttribute(shapes.dust.points, 3));
     geometry.setAttribute("aFrom", from);
     geometry.setAttribute("aTo", to);
+    geometry.setAttribute("aColorFrom", colorFrom);
+    geometry.setAttribute("aColorTo", colorTo);
     geometry.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 4));
-    geometry.setAttribute("aColor", new THREE.BufferAttribute(colors, 3));
 
     const material = new THREE.ShaderMaterial({
       vertexShader,
@@ -316,7 +428,10 @@ export function Particles() {
         uMix: { value: 0 },
         uTime: { value: 0 },
         uSize: { value: 1 },
-        uOpacity: { value: small ? 0.55 : 0.9 },
+        uOpacity: { value: 0 },
+        uJitter: { value: 0.018 },
+        uDensity: { value: 0.45 },
+        uTwinkle: { value: 0.9 },
       },
     });
 
@@ -326,18 +441,21 @@ export function Particles() {
     scene.add(cloud);
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 50);
     camera.position.z = 6;
+    /** World units from the top of the window to the bottom, at the cloud. */
+    const viewHeight = 2 * Math.tan((camera.fov * Math.PI) / 360) * camera.position.z;
 
     renderer.setClearColor(0x000000, 0);
     host.appendChild(renderer.domElement);
 
     // --- which figures, and where on the page they belong --------------
-    let stops: { y: number; shape: Shape }[] = [];
+    let stops: Stop[] = [];
     function measure() {
       stops = [...document.querySelectorAll<HTMLElement>("[data-shape]")]
         .map((el) => {
           const rect = el.getBoundingClientRect();
           return {
             y: rect.top + window.scrollY + rect.height / 2,
+            height: rect.height,
             shape: shapes[el.dataset.shape as ShapeName] ?? shapes.dust,
           };
         })
@@ -354,9 +472,8 @@ export function Particles() {
       renderer.setSize(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      halfWidth = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z * camera.aspect;
+      halfWidth = (viewHeight / 2) * camera.aspect;
       baseSize = h * 0.036 * renderer.getPixelRatio();
-      cloud.scale.setScalar(w < h ? 0.72 : 1);
       measure();
     }
     resize();
@@ -372,61 +489,127 @@ export function Particles() {
     };
     window.addEventListener("pointermove", onPointer, { passive: true });
 
+    function upload(a: Shape, b: Shape) {
+      from.array.set(a.points);
+      to.array.set(b.points);
+      colorFrom.array.set(a.colors ?? palette);
+      colorTo.array.set(b.colors ?? palette);
+      from.needsUpdate = to.needsUpdate = colorFrom.needsUpdate = colorTo.needsUpdate = true;
+    }
+
     let segment = -1;
     let frame = 0;
     let gone = false;
-
-    portrait(count, mulberry32(11)).then((points) => {
-      if (gone || !points) return;
-      shapes.portrait.points = points;
-      segment = -1; // re-upload whichever pair of figures is on screen
-    });
+    /** While set, the portrait is assembling out of `scatter`. */
+    let intro: { scatter: Shape; start: number; sent: boolean } | null = null;
     const start = performance.now();
+
+    portrait(count, mulberry32(11)).then((found) => {
+      if (gone) return;
+      const hero = shapes.portrait;
+      delete hero.fade;
+      segment = -1; // re-upload whichever pair of figures is on screen
+      if (!found) {
+        // No photo: the hero keeps a plain scatter.
+        Object.assign(hero, { density: 0.45, grain: 1, jitter: 0.018, twinkle: 0.9 });
+        return;
+      }
+      hero.points = found.points;
+      hero.colors = found.colors;
+      const atTop = stops.length > 0 && stops[0].shape === hero && window.scrollY < window.innerHeight * 0.3;
+      if (atTop && !still) {
+        intro = {
+          scatter: { ...hero, points: dust(count, mulberry32(3)), colors: undefined, fade: 0 },
+          start: performance.now(),
+          sent: false,
+        };
+      }
+    });
 
     function render() {
       frame = requestAnimationFrame(render);
       if (stops.length === 0) return;
-      const time = (performance.now() - start) / 1000;
+      const now = performance.now();
+      const time = (now - start) / 1000;
+      const h = window.innerHeight;
+      const narrow = window.innerWidth < h;
 
-      // Position between the two nearest figures.
-      const y = window.scrollY + window.innerHeight / 2;
-      let i = 0;
-      while (i < stops.length - 2 && y > stops[i + 1].y) i++;
-      const a = stops[i];
-      const b = stops[Math.min(i + 1, stops.length - 1)];
-      const span = Math.max(b.y - a.y, 1);
-      // Hold each figure for a while around its section, travel in between.
-      const raw = Math.min(Math.max((y - a.y) / span, 0), 1);
-      const mix = Math.min(Math.max((raw - 0.22) / 0.56, 0), 1);
+      let a: Stop;
+      let b: Stop;
+      let mix: number;
 
-      if (i !== segment) {
-        segment = i;
-        from.array.set(a.shape.points);
-        to.array.set(b.shape.points);
-        from.needsUpdate = true;
-        to.needsUpdate = true;
+      if (intro) {
+        const t = (now - intro.start) / 1000 / INTRO;
+        a = { ...stops[0], shape: intro.scatter };
+        b = stops[0];
+        mix = 1 - (1 - Math.min(t, 1)) ** 2;
+        if (!intro.sent) {
+          upload(a.shape, b.shape);
+          intro.sent = true;
+        }
+        if (t >= 1) {
+          intro = null;
+          segment = -1;
+        }
+      } else {
+        // Position between the two nearest figures.
+        const y = window.scrollY + h / 2;
+        let i = 0;
+        while (i < stops.length - 2 && y > stops[i + 1].y) i++;
+        a = stops[i];
+        b = stops[Math.min(i + 1, stops.length - 1)];
+        const span = Math.max(b.y - a.y, 1);
+        // Hold each figure for a while around its section, travel in between.
+        const raw = Math.min(Math.max((y - a.y) / span, 0), 1);
+        mix = Math.min(Math.max((raw - 0.22) / 0.56, 0), 1);
+        if (i !== segment) {
+          segment = i;
+          upload(a.shape, b.shape);
+        }
       }
 
       const eased = mix * mix * (3 - 2 * mix);
-      material.uniforms.uMix.value = mix;
-      material.uniforms.uTime.value = still ? 0 : time;
+      const between = (pick: (stop: Stop) => number, at = eased) => {
+        const p = pick(a);
+        return p + (pick(b) - p) * at;
+      };
+
+      const u = material.uniforms;
+      u.uMix.value = mix;
+      u.uTime.value = still ? 0 : time;
+      u.uSize.value = baseSize * between((s) => s.shape.grain ?? 1);
+      u.uJitter.value = between((s) => s.shape.jitter ?? 0.018);
+      u.uDensity.value = between((s) => s.shape.density ?? 0.45);
+      u.uTwinkle.value = between((s) => s.shape.twinkle ?? 0.9);
+      // The brighter of the two figures holds for the first half of the way.
+      const fadeA = a.shape.fade ?? 1;
+      const fadeB = b.shape.fade ?? 1;
+      const fadeAt = fadeB > fadeA ? Math.min(eased * 2, 1) : Math.max(eased * 2 - 1, 0);
+      u.uOpacity.value = baseOpacity * (fadeA + (fadeB - fadeA) * fadeAt);
 
       pointer.x += (pointer.tx - pointer.x) * 0.05;
       pointer.y += (pointer.ty - pointer.y) * 0.05;
 
-      const narrow = window.innerWidth < window.innerHeight;
-      const anchor = narrow ? 0 : a.shape.anchor + (b.shape.anchor - a.shape.anchor) * eased;
-      cloud.position.x = anchor * halfWidth;
-      cloud.position.y = a.shape.lift + (b.shape.lift - a.shape.lift) * eased;
+      // A figure that follows its section is sized and placed by that section.
+      const perPixel = viewHeight / h;
+      cloud.scale.setScalar(
+        between((s) => (s.shape.follows ? (s.height * perPixel) / s.shape.follows : narrow ? 0.72 : 1)),
+      );
+      cloud.position.x = between((s) => (narrow ? 0 : s.shape.anchor)) * halfWidth;
+      cloud.position.y = between((s) =>
+        s.shape.follows
+          ? Math.min(Math.max((window.scrollY + h / 2 - s.y) * perPixel, -viewHeight), viewHeight)
+          : s.shape.lift,
+      );
 
-      const turn = (shape: Shape) =>
-        still ? (shape.spins ? 0.4 : 0) : shape.spins ? time * 0.12 : Math.sin(time * 0.45) * (shape.sway ?? 0.32);
-      cloud.rotation.y = turn(a.shape) + (turn(b.shape) - turn(a.shape)) * eased + pointer.x * 0.18;
-      cloud.rotation.x = a.shape.tilt + (b.shape.tilt - a.shape.tilt) * eased + pointer.y * 0.12;
-
-      const between = (pick: (shape: Shape) => number) => pick(a.shape) + (pick(b.shape) - pick(a.shape)) * eased;
-      material.uniforms.uSize.value = baseSize * between((shape) => shape.grain ?? 1);
-      material.uniforms.uOpacity.value = baseOpacity * between((shape) => shape.fade ?? 1);
+      const turn = (s: Stop) => {
+        const shape = s.shape;
+        if (still) return shape.spins ? 0.4 : 0;
+        return shape.spins ? time * (shape.spinRate ?? 0.12) : Math.sin(time * 0.45) * (shape.sway ?? 0.32);
+      };
+      const steer = between((s) => (s.shape.follows ? 0 : 1));
+      cloud.rotation.y = between(turn) + pointer.x * 0.18 * steer;
+      cloud.rotation.x = between((s) => s.shape.tilt) + pointer.y * 0.12 * steer;
 
       renderer.render(scene, camera);
     }

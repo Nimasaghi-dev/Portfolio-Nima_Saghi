@@ -35,10 +35,10 @@ export function Orbit() {
   return (
     <section
       aria-label="Availability"
-      data-shape="void"
+      data-shape="spiral"
       className="relative z-10 flex h-[46rem] flex-col justify-between overflow-hidden py-14 sm:h-[54rem] lg:mt-[20vh]"
     >
-      {/* Masked rather than faded to black, so the dust behind stays visible. */}
+      {/* Masked rather than faded to black, so the page shows through at the edges. */}
       <div
         aria-hidden
         className="absolute inset-0 [mask-image:radial-gradient(ellipse_64%_56%_at_50%_52%,#000_42%,transparent_100%)]"
