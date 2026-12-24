@@ -12,7 +12,7 @@ import * as THREE from "three";
  * the screen and the one below it.
  */
 
-type ShapeName = "galaxy" | "dust" | "globe" | "code" | "stack" | "knot" | "at";
+type ShapeName = "portrait" | "void" | "dust" | "globe" | "code" | "stack" | "knot" | "at";
 
 type Shape = {
   points: Float32Array;
@@ -23,6 +23,12 @@ type Shape = {
   tilt: number;
   /** Vertical offset in world units, to keep a figure clear of the text. */
   lift: number;
+  /** How far a figure that does not spin sways, in radians. Default 0.32. */
+  sway?: number;
+  /** Point size multiplier: finer points resolve more detail. Default 1. */
+  grain?: number;
+  /** Opacity multiplier, to let a section's own artwork lead. Default 1. */
+  fade?: number;
 };
 
 const TAU = Math.PI * 2;
@@ -50,19 +56,6 @@ function fill(count: number, place: (i: number, out: [number, number, number]) =
     points.set(out, i * 3);
   }
   return points;
-}
-
-/** Three-armed spiral with a dense core. */
-function galaxy(count: number, rand: () => number) {
-  return fill(count, (_, out) => {
-    const core = rand() < 0.22;
-    const r = core ? Math.abs(gaussian(rand)) * 0.28 : 0.25 + Math.pow(rand(), 0.7) * 1.75;
-    const arm = Math.floor(rand() * 3);
-    const angle = (arm * TAU) / 3 + r * 2.4 + (gaussian(rand) * 0.3) / (r + 0.35);
-    out[0] = Math.cos(angle) * r;
-    out[1] = gaussian(rand) * (core ? 0.16 : 0.07);
-    out[2] = Math.sin(angle) * r;
-  });
 }
 
 /** Thin scatter across the whole view: the "nothing in particular" state. */
@@ -155,10 +148,64 @@ function glyph(text: string, count: number, rand: () => number, width = 3.4) {
   });
 }
 
+/**
+ * Points sampled from the portrait in /public/galaxy/portrait.png: alpha is
+ * the cut-out of the person, RGB the brightness. Lighter areas get more
+ * points, so the face is drawn by density rather than by colour.
+ */
+async function portrait(count: number, rand: () => number, size = 4.3) {
+  const img = new Image();
+  img.src = "/galaxy/portrait.png";
+  try {
+    await img.decode();
+  } catch {
+    return null;
+  }
+  const w = img.naturalWidth;
+  const h = img.naturalHeight;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return null;
+  ctx.drawImage(img, 0, 0);
+  const data = ctx.getImageData(0, 0, w, h).data;
+
+  // Running total of weights, so a pixel can be drawn in proportion to its weight.
+  const total = new Float32Array(w * h);
+  const light = new Float32Array(w * h);
+  let sum = 0;
+  for (let p = 0; p < w * h; p++) {
+    const lum = data[p * 4] / 255;
+    light[p] = lum;
+    sum += (data[p * 4 + 3] / 255) * (0.035 + Math.pow(lum, 2.1));
+    total[p] = sum;
+  }
+  if (sum === 0) return null;
+
+  const scale = size / h;
+  return fill(count, (_, out) => {
+    const target = rand() * sum;
+    let lo = 0;
+    let hi = w * h - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (total[mid] < target) lo = mid + 1;
+      else hi = mid;
+    }
+    out[0] = ((lo % w) + rand() - w / 2) * scale;
+    out[1] = -(Math.floor(lo / w) + rand() - h / 2) * scale;
+    // Lighter areas sit a little forward, so the sway gives the face some relief.
+    out[2] = (light[lo] - 0.5) * 0.45 + gaussian(rand) * 0.03;
+  });
+}
+
 function buildShapes(count: number): Record<ShapeName, Shape> {
   const rand = mulberry32(20261224);
   return {
-    galaxy: { points: galaxy(count, rand), anchor: 0.5, spins: true, tilt: 0.95, lift: 0 },
+    // Scattered until the photo has loaded; see the effect below.
+    portrait: { points: dust(count, rand), anchor: 0.42, spins: false, tilt: 0, lift: -0.1, sway: 0.14, grain: 0.62 },
+    void: { points: dust(count, rand), anchor: 0, spins: true, tilt: 0.2, lift: 0, fade: 0.16 },
     dust: { points: dust(count, rand), anchor: 0, spins: true, tilt: 0.2, lift: 0 },
     globe: { points: globe(count, rand), anchor: -0.5, spins: true, tilt: 0.35, lift: 0 },
     code: { points: glyph("</>", count, rand, 4.6), anchor: 0.5, spins: false, tilt: 0, lift: 0 },
@@ -231,7 +278,7 @@ export function Particles() {
 
     const small = window.matchMedia("(max-width: 63.99rem)").matches;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const count = small ? 7000 : 15000;
+    const count = small ? 10000 : 26000;
     const shapes = buildShapes(count);
 
     const rand = mulberry32(7);
@@ -254,7 +301,7 @@ export function Particles() {
     const geometry = new THREE.BufferGeometry();
     const from = new THREE.BufferAttribute(new Float32Array(count * 3), 3);
     const to = new THREE.BufferAttribute(new Float32Array(count * 3), 3);
-    geometry.setAttribute("position", new THREE.BufferAttribute(shapes.galaxy.points, 3));
+    geometry.setAttribute("position", new THREE.BufferAttribute(shapes.dust.points, 3));
     geometry.setAttribute("aFrom", from);
     geometry.setAttribute("aTo", to);
     geometry.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 4));
@@ -298,6 +345,8 @@ export function Particles() {
     }
 
     let halfWidth = 1;
+    let baseSize = 1;
+    const baseOpacity = small ? 0.55 : 0.9;
     function resize() {
       const w = window.innerWidth;
       const h = window.innerHeight;
@@ -306,7 +355,7 @@ export function Particles() {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       halfWidth = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z * camera.aspect;
-      material.uniforms.uSize.value = h * 0.036 * renderer.getPixelRatio();
+      baseSize = h * 0.036 * renderer.getPixelRatio();
       cloud.scale.setScalar(w < h ? 0.72 : 1);
       measure();
     }
@@ -325,6 +374,13 @@ export function Particles() {
 
     let segment = -1;
     let frame = 0;
+    let gone = false;
+
+    portrait(count, mulberry32(11)).then((points) => {
+      if (gone || !points) return;
+      shapes.portrait.points = points;
+      segment = -1; // re-upload whichever pair of figures is on screen
+    });
     const start = performance.now();
 
     function render() {
@@ -364,15 +420,20 @@ export function Particles() {
       cloud.position.y = a.shape.lift + (b.shape.lift - a.shape.lift) * eased;
 
       const turn = (shape: Shape) =>
-        still ? 0.4 : shape.spins ? time * 0.12 : Math.sin(time * 0.45) * 0.32;
+        still ? (shape.spins ? 0.4 : 0) : shape.spins ? time * 0.12 : Math.sin(time * 0.45) * (shape.sway ?? 0.32);
       cloud.rotation.y = turn(a.shape) + (turn(b.shape) - turn(a.shape)) * eased + pointer.x * 0.18;
       cloud.rotation.x = a.shape.tilt + (b.shape.tilt - a.shape.tilt) * eased + pointer.y * 0.12;
+
+      const between = (pick: (shape: Shape) => number) => pick(a.shape) + (pick(b.shape) - pick(a.shape)) * eased;
+      material.uniforms.uSize.value = baseSize * between((shape) => shape.grain ?? 1);
+      material.uniforms.uOpacity.value = baseOpacity * between((shape) => shape.fade ?? 1);
 
       renderer.render(scene, camera);
     }
     render();
 
     return () => {
+      gone = true;
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointer);

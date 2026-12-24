@@ -34,7 +34,7 @@ const profiles = socials.filter((s) => s.href.startsWith("http"));
 export function Hero() {
   const [first, ...rest] = site.name.split(" ");
   return (
-    <section id="top" data-shape="galaxy" className="g-section !items-end lg:!pb-48">
+    <section id="top" data-shape="portrait" className="g-section !items-end lg:!pb-48">
       <div className="g-wrap">
         <h1 className="g-big">
           <Rise>
@@ -321,7 +321,7 @@ export function Projects() {
 
 export function Contact() {
   return (
-    <section id="contact" data-shape="at" className="g-section !mb-0 lg:mt-[20vh]">
+    <section id="contact" data-shape="at" className="g-section !mb-0">
       <div className="g-wrap">
         <div className="mx-auto w-fit max-w-full">
           <Rise>

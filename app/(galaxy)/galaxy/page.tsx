@@ -1,3 +1,4 @@
+import { Orbit } from "@/designs/galaxy/Orbit";
 import { Particles } from "@/designs/galaxy/Particles";
 import { Cursor, Header } from "@/designs/galaxy/client";
 import {
@@ -26,6 +27,7 @@ export default function Galaxy() {
         <Work />
         <Skills />
         <Projects />
+        <Orbit />
         <Contact />
       </main>
       <Footer />
