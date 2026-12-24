@@ -2,7 +2,15 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { animate, motion, useMotionValue, useScroll, useTransform, type MotionValue } from "motion/react";
+import {
+  animate,
+  motion,
+  useMotionValue,
+  useMotionValueEvent,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from "motion/react";
 import { hero, site } from "@/data/portfolio";
 import { Rain } from "@/designs/signal/ui/Rain";
 import { cn } from "@/lib/utils";
@@ -69,10 +77,27 @@ export function Hero() {
   // section wrong and leaves the opacity at 1.
   const footer = useTransform(() => 1 - Math.min(Math.max((scrollYProgress.get() - 0.84) / 0.14, 0), 1));
 
+  // The switch reports what is on screen, whether the switch or the scroll
+  // put it there. While a press is still playing out, the switch already
+  // shows where it is heading and ignores the frames in between.
+  const heading = useRef<boolean | null>(null);
+  useMotionValueEvent(progress, "change", (p) => {
+    const on = p > 0.5;
+    if (heading.current !== null) {
+      if (on !== heading.current) return;
+      heading.current = null;
+    }
+    setCode(on);
+  });
+
   function toggle() {
     const next = !code;
+    heading.current = next;
     setCode(next);
     animate(manual, next ? 1 : 0, { duration: 1.2, ease: [0.65, 0, 0.35, 1] });
+    // Scrolling reveals the code as well, so switching it off from further
+    // down the hero also means going back to the top.
+    if (!next && window.scrollY > 0) window.scrollTo({ top: 0 });
   }
 
   return (
@@ -106,6 +131,9 @@ export function Hero() {
             className="tagline inline-flex items-center gap-3 font-bold md:w-56 md:justify-end"
           >
             Show code
+            <span aria-hidden className="w-[2.2em] text-left opacity-60">
+              {code ? "On" : "Off"}
+            </span>
             <span className="relative block h-6 w-11 rounded-full border border-current">
               <span
                 className={cn(
