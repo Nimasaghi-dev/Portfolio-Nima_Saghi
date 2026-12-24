@@ -325,9 +325,11 @@ export function Projects() {
 
 export function Contact() {
   return (
-    <section id="contact" data-shape="at" className="g-section !mb-0">
+    <section id="contact" data-shape="at" className="g-section !mb-0 lg:!py-28">
       <div className="g-wrap">
-        <div className="mx-auto w-fit max-w-full">
+        {/* Room for the "@": the particle field draws it on this element. */}
+        <div aria-hidden data-shape-slot className="mx-auto mt-8 h-[clamp(13rem,36vh,21rem)] lg:mt-0" />
+        <div className="mx-auto mt-6 w-fit max-w-full text-center">
           <Rise>
             <p className="text-lg text-mist">work with me:</p>
             <a
@@ -338,7 +340,7 @@ export function Contact() {
             </a>
           </Rise>
           <Rise delay={0.12}>
-            <ul className="mt-8 flex flex-wrap gap-x-10 gap-y-3 text-lg text-white">
+            <ul className="mt-8 flex flex-wrap justify-center gap-x-10 gap-y-3 text-lg text-white">
               {profiles.map((s) => (
                 <li key={s.label}>
                   <a href={s.href} target="_blank" rel="noreferrer" className="transition-colors hover:text-ember">

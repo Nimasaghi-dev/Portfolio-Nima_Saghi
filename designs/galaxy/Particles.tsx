@@ -41,8 +41,9 @@ type Shape = {
   twinkle?: number;
   /**
    * Sits on its section and scrolls with it, instead of staying put in the
-   * window. The number is the height of the section in the figure's own
-   * units, which fixes its size on screen.
+   * window. It is centred on the section's `[data-shape-slot]` element, or
+   * on the section itself without one. The number is the height of that
+   * element in the figure's own units, which fixes its size on screen.
    */
   follows?: number;
 };
@@ -303,7 +304,8 @@ function buildShapes(count: number): Record<ShapeName, Shape> {
       fade: 0,
       follows: SPIRAL_VIEW,
     },
-    at: { points: glyph("@", count, rand, 3.8), anchor: 0.5, spins: false, tilt: 0, lift: 1.5 },
+    // The glyph is about 1.4 units tall; the slot leaves it some air.
+    at: { points: glyph("@", count, rand, 3.8), anchor: 0, spins: false, tilt: 0, lift: 0, sway: 0.22, follows: 1.75 },
   };
 }
 
@@ -366,7 +368,14 @@ const WHITE = new THREE.Color("#ffffff");
 /** Seconds the portrait takes to come together when the page opens. */
 const INTRO = 2.8;
 
-type Stop = { y: number; height: number; shape: Shape };
+type Stop = {
+  /** Centre of the section on the page: where its figure is fully formed. */
+  y: number;
+  /** Centre and height of the element a following figure sits on. */
+  slotY: number;
+  slotHeight: number;
+  shape: Shape;
+};
 
 export function Particles() {
   const mount = useRef<HTMLDivElement>(null);
@@ -453,9 +462,11 @@ export function Particles() {
       stops = [...document.querySelectorAll<HTMLElement>("[data-shape]")]
         .map((el) => {
           const rect = el.getBoundingClientRect();
+          const slot = (el.querySelector("[data-shape-slot]") ?? el).getBoundingClientRect();
           return {
             y: rect.top + window.scrollY + rect.height / 2,
-            height: rect.height,
+            slotY: slot.top + window.scrollY + slot.height / 2,
+            slotHeight: slot.height,
             shape: shapes[el.dataset.shape as ShapeName] ?? shapes.dust,
           };
         })
@@ -593,12 +604,12 @@ export function Particles() {
       // A figure that follows its section is sized and placed by that section.
       const perPixel = viewHeight / h;
       cloud.scale.setScalar(
-        between((s) => (s.shape.follows ? (s.height * perPixel) / s.shape.follows : narrow ? 0.72 : 1)),
+        between((s) => (s.shape.follows ? (s.slotHeight * perPixel) / s.shape.follows : narrow ? 0.72 : 1)),
       );
       cloud.position.x = between((s) => (narrow ? 0 : s.shape.anchor)) * halfWidth;
       cloud.position.y = between((s) =>
         s.shape.follows
-          ? Math.min(Math.max((window.scrollY + h / 2 - s.y) * perPixel, -viewHeight), viewHeight)
+          ? Math.min(Math.max((window.scrollY + h / 2 - s.slotY) * perPixel, -viewHeight), viewHeight)
           : s.shape.lift,
       );
 
