@@ -91,12 +91,13 @@ export const nav = [
   { id: "contact", label: "Contact" },
 ] as const;
 
-/** Section links of the Galaxy design, which has no separate Work section. */
+/** Section links of the Galaxy design, in the order its page runs. */
 export const galaxyNav = [
-  { id: "experience", label: "Experience" },
-  { id: "projects", label: "Projects" },
-  { id: "skills", label: "Skills" },
   { id: "about", label: "About" },
+  { id: "experience", label: "Experience" },
+  { id: "work", label: "Work" },
+  { id: "skills", label: "Skills" },
+  { id: "projects", label: "Projects" },
   { id: "contact", label: "Contact" },
 ] as const;
 
