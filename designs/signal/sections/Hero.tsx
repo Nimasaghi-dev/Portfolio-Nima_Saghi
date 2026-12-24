@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { animate, motion, useMotionValue, useScroll, useTransform, type MotionValue } from "motion/react";
-import { ArrowDown } from "lucide-react";
 import { hero, site } from "@/data/portfolio";
 import { Rain } from "@/designs/signal/ui/Rain";
 import { cn } from "@/lib/utils";
@@ -69,7 +68,6 @@ export function Hero() {
   // scroll-driven opacity to a native scroll timeline, which gets this sticky
   // section wrong and leaves the opacity at 1.
   const footer = useTransform(() => 1 - Math.min(Math.max((scrollYProgress.get() - 0.84) / 0.14, 0), 1));
-  const hintOpacity = useTransform(() => 1 - Math.min(Math.max(scrollYProgress.get() / 0.25, 0), 1));
 
   function toggle() {
     const next = !code;
@@ -98,17 +96,8 @@ export function Hero() {
         {/* Bottom row controls sit above both layers and invert against them. */}
         <motion.div
           style={{ opacity: footer }}
-          className="absolute inset-x-0 bottom-0 flex items-end justify-between px-[clamp(1.25rem,3.4vw,3rem)] pb-7 text-white mix-blend-difference"
+          className="absolute inset-x-0 bottom-0 flex items-end justify-end px-[clamp(1.25rem,3.4vw,3rem)] pb-7 text-white mix-blend-difference"
         >
-          <span className="hidden md:block md:w-56" />
-          <motion.a
-            href="#intro"
-            style={{ opacity: hintOpacity }}
-            className="tagline inline-flex items-center gap-2 font-bold md:flex-col md:gap-3"
-          >
-            Scroll to reveal
-            <ArrowDown aria-hidden className="size-4" strokeWidth={1.5} />
-          </motion.a>
           <button
             type="button"
             role="switch"
