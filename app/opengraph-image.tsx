@@ -16,14 +16,14 @@ export default function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#0a0a0a",
+          background: "#030303",
           backgroundImage:
-            "radial-gradient(1000px circle at 15% 0%, rgba(169 200 255,0.25), transparent 55%)",
+            "radial-gradient(1000px circle at 15% 0%, rgba(30,220,90,0.22), transparent 55%)",
           padding: "80px",
           fontFamily: "monospace",
         }}
       >
-        <div style={{ display: "flex", color: "#a9c8ff", fontSize: 30 }}>
+        <div style={{ display: "flex", color: "#1edc5a", fontSize: 30 }}>
           ~/{site.handle}
         </div>
 
@@ -31,7 +31,7 @@ export default function OpengraphImage() {
           <div
             style={{
               display: "flex",
-              color: "#a9c8ff",
+              color: "#1edc5a",
               fontSize: 28,
               marginBottom: 12,
             }}

@@ -60,6 +60,13 @@ export const hero = {
   /** Professional headline. `accent` is highlighted with the gradient. */
   headline: "I build enterprise web apps in React, TypeScript & Python.",
   accent: "React, TypeScript & Python",
+  /** The two halves of the opening title, either side of the portrait. */
+  split: {
+    left: ["Frontend", "at heart."],
+    right: ["Full-stack", "by trade."],
+  },
+  /** Words running through the band under the About section. */
+  marquee: ["React", "TypeScript", "Next.js", "Python"],
   /** Short supporting line under the headline. */
   intro:
     "Currently at Mavisoft, shipping frontend features and the backend services behind them.",
@@ -76,10 +83,11 @@ export const hero = {
  * Navigation - `id` must match each <section id="…">                  *
  * ------------------------------------------------------------------ */
 export const nav = [
+  { id: "about", label: "About" },
   { id: "experience", label: "Experience" },
+  { id: "work", label: "Work" },
   { id: "projects", label: "Projects" },
   { id: "skills", label: "Skills" },
-  { id: "about", label: "About" },
   { id: "contact", label: "Contact" },
 ] as const;
 
@@ -235,6 +243,9 @@ export const about = {
     "In my current role I also work on Python backend services, and I'm deliberately broadening my full-stack skills.",
     "I care about maintainable code and interfaces that are clear to use. Before Mavisoft I completed HackYourFuture's full-stack programme, working in Agile teams with code review and pair programming. I still prefer building software that way.",
   ],
+  /** Closing statement of the Skills section. `principleAccent` is highlighted. */
+  principle: "I care about maintainable code and interfaces that are clear to use.",
+  principleAccent: "clear to use.",
   facts: [
     { label: "Based in", value: "Nieuw-Vennep, NL" },
     { label: "Languages", value: "English · Dutch · Farsi" },

@@ -1,453 +1,282 @@
 @import "tailwindcss";
 
-/* ------------------------------------------------------------------ *
- * Design tokens - "ice noir": near-black surfaces, a pale-ice-blue    *
- * accent and a warm off-white secondary. Edit values here to reskin.     *
- * ------------------------------------------------------------------ */
-@theme {
-  /* Surfaces */
-  --color-bg: #0a0a0a;
-  --color-surface: #121212;
-  --color-elevated: #1a1a1a;
-  --color-line: #2b2b2b;
-  --color-line-soft: #1d1d1d;
+/*
+ * Theme colours are registered so the browser can interpolate them: when the
+ * section in view changes, the whole page cross-fades between palettes.
+ */
+@property --bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #030303;
+}
+@property --fg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ededed;
+}
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1edc5a;
+}
 
-  /* Text */
-  --color-fg: #f5f5f5;
-  --color-muted: #b0b0b0;
-  --color-faint: #8c8c8c;
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-accent: var(--accent);
+  --color-ink: #030303;
+  --color-paper: #f5f5f2;
+  --color-signal: #1edc5a;
 
-  /* Accent - ice blue (primary actions, fills) */
-  --color-accent: #a9c8ff;
-  --color-accent-bright: #cddfff;
-  --color-accent-dim: #121c2e;
-  /* Text on a solid accent fill (dark ink keeps AA contrast on ice blue) */
-  --color-accent-fg: #0a0a0a;
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-orbitron), ui-sans-serif, system-ui, sans-serif;
 
-  /* Secondary - warm off-white (labels, status, highlights) */
-  --color-secondary: #e8dfd0;
-  --color-secondary-bright: #f4ede2;
-  --color-secondary-fg: #0a0a0a;
-
-  /* Fonts (values injected by next/font on <html>) */
-  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, -apple-system,
-    sans-serif;
-  --font-display: var(--font-archivo), var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
-  --font-brand: var(--font-jost), var(--font-poppins), ui-sans-serif, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular",
-    monospace;
-
-  /* Motion */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
 
-  /* Container */
-  --spacing-gutter: clamp(1rem, 4vw, 2.5rem);
+html {
+  --bg: #030303;
+  --fg: #ededed;
+  --accent: #1edc5a;
+  transition:
+    --bg 0.7s ease,
+    --fg 0.7s ease,
+    --accent 0.7s ease;
+  scroll-behavior: smooth;
+  background: var(--bg);
+}
+
+html[data-theme="bone"] {
+  --bg: #ecebe6;
+  --fg: #0a0a0a;
+  --accent: #0b7a32;
+}
+
+html[data-theme="green"] {
+  --bg: #1edc5a;
+  --fg: #03140a;
+  --accent: #03140a;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  letter-spacing: -0.02em;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
 }
 
 /* ------------------------------------------------------------------ *
- * Base                                                                *
+ * Layout                                                              *
  * ------------------------------------------------------------------ */
-@layer base {
-  html {
-    scroll-behavior: smooth;
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-  }
 
-  body {
-    background: var(--color-bg);
-    color: var(--color-fg);
-    font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-    overflow-x: clip;
-  }
-
-  ::selection {
-    background: var(--color-accent);
-    color: var(--color-accent-fg);
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 3px;
-    border-radius: 4px;
-  }
-
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-line) transparent;
-  }
-  ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-  }
-  ::-webkit-scrollbar-thumb {
-    background: var(--color-line);
-    border-radius: 9999px;
-    border: 3px solid var(--color-bg);
-  }
+/* Page gutter, shared by every section and by the fixed guide lines. */
+.wrap {
+  padding-inline: var(--gutter);
 }
 
-/* ------------------------------------------------------------------ *
- * Components                                                          *
- * ------------------------------------------------------------------ */
-/* Animatable angle for the orbit arc on .btn-outline / .btn-icon */
-@property --orbit {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-@keyframes orbit {
-  to {
-    --orbit: 360deg;
-  }
+:root {
+  --gutter: clamp(1.25rem, 5vw, 6rem);
 }
 
-@layer components {
-  /* ---------------------------------------------------------------- *
-   * Buttons. Pills, like the bodies in the galaxy below.               *
-   *  .btn-primary  sun-lit fill with a dark "planet" icon chip         *
-   *  .btn-outline  glass pill; a comet arc orbits its rim on hover     *
-   *  .btn-icon     round icon button with the same orbit               *
-   * ---------------------------------------------------------------- */
-  .btn-primary,
-  .btn-outline {
-    --h: 3.25rem;
-    position: relative;
-    display: inline-flex;
-    height: var(--h);
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    border-radius: 9999px;
-    padding-inline: 1.625rem;
-    font-size: 0.9375rem;
-    font-weight: 500;
-    letter-spacing: -0.005em;
-    white-space: nowrap;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      box-shadow 0.45s var(--ease-out-expo),
-      background-color 0.3s,
-      color 0.3s,
-      scale 0.2s var(--ease-out-expo);
-  }
-  .btn-primary:active,
-  .btn-outline:active,
-  .btn-icon:active {
-    scale: 0.97;
-  }
-  .btn-sm {
-    --h: 2.5rem;
-    padding-inline: 1.125rem;
-    font-size: 0.875rem;
-  }
-
-  /* Lit from above like the sun's limb: cool highlight over an ice-blue body */
-  .btn-primary {
-    background:
-      radial-gradient(130% 120% at 28% -30%, rgb(225 238 255 / 0.75), transparent 55%),
-      linear-gradient(180deg, #bcd4ff, var(--color-accent) 55%, #8fb2f0);
-    color: var(--color-accent-fg);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.4),
-      inset 0 -1px 0 rgb(20 40 90 / 0.35),
-      0 0 0 1px rgb(169 200 255 / 0.6),
-      0 0 0 0 rgb(169 200 255 / 0),
-      0 14px 30px -18px rgb(169 200 255 / 0.9);
-  }
-  .btn-primary:hover {
-    /* corona: a faint ring and bloom wake up around the body */
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.5),
-      inset 0 -1px 0 rgb(20 40 90 / 0.35),
-      0 0 0 1px rgb(169 200 255 / 0.8),
-      0 0 0 6px rgb(169 200 255 / 0.13),
-      0 10px 40px -8px rgb(169 200 255 / 0.65);
-  }
-  .btn-primary:has(.btn-chip) {
-    gap: 0.875rem;
-    padding-inline: 1.625rem 0.3125rem;
-  }
-
-  .btn-chip {
-    position: relative;
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: calc(var(--h) - 0.625rem);
-    height: calc(var(--h) - 0.625rem);
-    overflow: hidden;
-    border-radius: 9999px;
-    background: radial-gradient(circle at 35% 30%, #1b1f27, var(--color-bg) 70%);
-    color: var(--color-accent-bright);
-    box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 0.07),
-      0 1px 2px rgb(20 40 90 / 0.4);
-  }
-  .btn-chip > svg {
-    position: absolute;
-    width: 1.0625rem;
-    height: 1.0625rem;
-    transition: translate 0.5s var(--ease-out-expo);
-  }
-  .btn-chip[data-dir="down"] { --dx: 0; --dy: 1; }
-  .btn-chip[data-dir="right"] { --dx: 1; --dy: 0; }
-  .btn-chip[data-dir="up-right"] { --dx: 1; --dy: -1; }
-  .btn-chip .btn-chip-b {
-    translate: calc(var(--dx) * -170%) calc(var(--dy) * -170%);
-  }
-  :is(a, button):hover > .btn-chip .btn-chip-a {
-    translate: calc(var(--dx) * 170%) calc(var(--dy) * 170%);
-  }
-  :is(a, button):hover > .btn-chip .btn-chip-b {
-    translate: 0 0;
-  }
-
-  /* Glass pill with a hairline rim */
-  .btn-outline {
-    background: rgb(255 255 255 / 0.025);
-    color: var(--color-fg);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-  }
-  .btn-outline:hover {
-    background: rgb(232 223 208 / 0.05);
-    color: var(--color-secondary-bright);
-    box-shadow: inset 0 0 0 1px rgb(232 223 208 / 0.2);
-  }
-
-  /* Round icon button */
-  .btn-icon {
-    position: relative;
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 9999px;
-    background: rgb(255 255 255 / 0.02);
-    color: var(--color-muted);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.13);
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      color 0.3s,
-      background-color 0.3s,
-      box-shadow 0.3s,
-      scale 0.2s var(--ease-out-expo),
-      opacity 0.2s;
-  }
-  .btn-icon:hover {
-    color: var(--color-secondary-bright);
-    background: rgb(232 223 208 / 0.05);
-    box-shadow: inset 0 0 0 1px rgb(232 223 208 / 0.2);
-  }
-  .btn-icon:disabled {
-    opacity: 0.3;
-    pointer-events: none;
-  }
-
-  /* The orbit: a comet-shaped arc that circles the rim while hovered */
-  .btn-outline::before,
-  .btn-icon::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1.5px;
-    pointer-events: none;
-    background: conic-gradient(
-      from var(--orbit),
-      transparent 0deg 230deg,
-      rgb(232 223 208 / 0.15) 270deg,
-      rgb(225 238 255 / 0.9) 335deg,
-      #fff 347deg,
-      var(--color-accent-bright) 353deg,
-      transparent 360deg
-    );
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask:
-      linear-gradient(#000 0 0) content-box exclude,
-      linear-gradient(#000 0 0);
-    filter: drop-shadow(0 0 5px rgb(169 200 255 / 0.85));
-    opacity: 0;
-    transition: opacity 0.4s;
-  }
-  .btn-outline:hover::before,
-  .btn-icon:hover::before {
-    opacity: 1;
-    animation: orbit 2.6s linear infinite;
-  }
-
-  /* Dark card used across services, stats, experience */
-  .card {
-    background: var(--color-surface);
-    border: 1px solid var(--color-line-soft);
-    border-radius: 10px;
+/* Label column + content column, on the same lines the guides draw. */
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+@media (min-width: 64rem) {
+  .cols {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: 0;
   }
 }
 
 /* ------------------------------------------------------------------ *
- * Signature utilities                                                 *
+ * Type                                                                *
  * ------------------------------------------------------------------ */
 
-/* Text link with an accent underline that thickens on hover */
-.link-line {
-  text-decoration: underline;
-  text-decoration-color: var(--color-accent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 6px;
-  transition: text-decoration-thickness 0.2s, color 0.2s;
+.label {
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--fg) 50%, transparent);
 }
-.link-line:hover {
-  text-decoration-thickness: 2px;
-}
-
-/* Logo: a miniature of the galaxy's sun with one orbiting planet.
-   Hovering sends the planet once around, behind the sun and back. */
-.logo-corona {
-  opacity: 0.55;
-  transition: opacity 0.5s;
-}
-.logo:hover .logo-corona {
-  opacity: 1;
-}
-.logo-planet {
-  offset-distance: 9%;
-  offset-rotate: 0deg;
-}
-.logo:hover .logo-planet {
-  animation: logo-orbit 2.4s cubic-bezier(0.45, 0, 0.25, 1);
-}
-@keyframes logo-orbit {
-  to {
-    offset-distance: 109%;
-  }
+.label > b {
+  font-weight: 400;
+  color: var(--accent);
+  margin-right: 0.9em;
 }
 
-/* Piano-key stripe used on badges */
-.keys {
-  background-image: repeating-linear-gradient(
-    90deg,
-    #fff 0 14px,
-    transparent 14px 22px
+.tagline {
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+/* Statement-sized display type. */
+.display {
+  font-weight: 500;
+  font-size: clamp(2.5rem, 6.6vw, 6rem);
+  line-height: 0.93;
+  letter-spacing: -0.048em;
+}
+
+.title {
+  font-weight: 450;
+  font-size: clamp(1.75rem, 3.5vw, 3.15rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+
+/* The wide techno face that carries the accent words. */
+.techno {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 0.8em;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+html:not([data-theme="bone"]):not([data-theme="green"]) .techno {
+  text-shadow: 0 0 28px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+/* Hairline with a registration cross at each end. */
+.rule {
+  position: relative;
+  height: 1px;
+  background: color-mix(in srgb, var(--fg) 14%, transparent);
+}
+.rule::before,
+.rule::after {
+  content: "+";
+  position: absolute;
+  top: 50%;
+  translate: -50% -54%;
+  font-size: 0.75rem;
+  line-height: 1;
+  color: color-mix(in srgb, var(--fg) 40%, transparent);
+}
+.rule::before {
+  left: 0;
+}
+.rule::after {
+  left: 100%;
+}
+
+/* Oversized outlined section number sitting behind the heading. */
+.ghost-number {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(8rem, 21vw, 19rem);
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--fg) 9%, transparent);
+  user-select: none;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ *
+ * Fixed chrome                                                        *
+ * ------------------------------------------------------------------ */
+
+/* Over the hero the page is half paper, half ink: invert against whatever
+   is underneath so the split runs through the logo and menu as well. */
+html[data-theme="hero"] .chrome {
+  --fg: #ffffff;
+  --bg: #000000;
+  --accent: #ffffff;
+  mix-blend-mode: difference;
+}
+
+.guides {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  margin-inline: var(--gutter);
+  background-image: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--fg) 7%, transparent) 1px,
+    transparent 1px
   );
+  background-size: 25% 100%;
+  border-right: 1px solid color-mix(in srgb, var(--fg) 7%, transparent);
 }
 
-/* Faint grid that fades out toward the edges */
-.bg-grid {
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
-  background-size: 56px 56px;
-  -webkit-mask-image: radial-gradient(
-    ellipse 70% 60% at 50% 40%,
-    #000 30%,
-    transparent 100%
-  );
-  mask-image: radial-gradient(
-    ellipse 70% 60% at 50% 40%,
-    #000 30%,
-    transparent 100%
-  );
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Infinite tech marquee */
+/* ------------------------------------------------------------------ *
+ * Motion                                                              *
+ * ------------------------------------------------------------------ */
+
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 38s linear infinite;
+}
 @keyframes marquee {
   to {
     transform: translateX(-50%);
   }
 }
-.marquee {
-  animation: marquee 40s linear infinite;
-}
-.marquee-wrap:hover .marquee {
-  animation-play-state: paused;
-}
-.mask-x {
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 10%,
-    #000 90%,
-    transparent
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 10%,
-    #000 90%,
-    transparent
-  );
+
+.spin-slow {
+  animation: spin 22s linear infinite;
 }
 
-/* Pulsing availability dot */
-@keyframes ping-soft {
-  75%,
-  100% {
-    transform: scale(2.2);
+.pulse-dot {
+  position: relative;
+}
+.pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.25;
+  animation: pulse-ring 2.4s ease-out infinite;
+}
+@keyframes pulse-ring {
+  from {
+    transform: scale(0.5);
+    opacity: 0.4;
+  }
+  to {
+    transform: scale(1.6);
     opacity: 0;
   }
 }
-.ping-soft {
-  animation: ping-soft 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
 
-/* Skill items: hovering makes the logo glow in its brand colour (--brand). */
-.skill-logo {
-  transition: filter 0.3s;
-}
-.skill-item:hover .skill-logo {
-  filter: drop-shadow(0 0 8px color-mix(in oklab, var(--brand) 80%, transparent));
-}
-
-/* Extruded, spinning icon (<Icon3D>). Stacked glyph copies along Z give it
-   thickness; front and back copies are the lit faces, the rest a darker rim. */
-.icon-3d {
-  perspective: 320px;
-}
-.icon-3d-spin {
-  transform-style: preserve-3d;
-  animation: spin-3d 8s linear infinite;
-}
-.icon-3d-face {
-  transition: filter 0.3s;
-}
-.icon-3d-side {
-  color: color-mix(in oklab, currentColor 45%, #000);
-}
-.group:hover .icon-3d-face {
-  filter: drop-shadow(0 0 10px currentColor);
-}
-@keyframes spin-3d {
-  from {
-    transform: rotateX(-12deg) rotateY(0deg);
-  }
-  to {
-    transform: rotateX(-12deg) rotateY(360deg);
-  }
-}
-
-/* ------------------------------------------------------------------ *
- * Accessibility: respect reduced-motion globally as a safety net.     *
- * (Motion also honours it via MotionConfig reducedMotion.)            *
- * ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
+  .marquee,
+  .spin-slow,
+  .pulse-dot::after {
+    animation: none;
   }
 }
