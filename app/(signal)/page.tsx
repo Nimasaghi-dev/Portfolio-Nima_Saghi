@@ -1,5 +1,6 @@
 import { Chrome } from "@/designs/signal/site/Chrome";
 import { Hero } from "@/designs/signal/sections/Hero";
+import { RainTail } from "@/designs/signal/ui/Rain";
 import { Intro } from "@/designs/signal/sections/Intro";
 import { About } from "@/designs/signal/sections/About";
 import { Experience } from "@/designs/signal/sections/Experience";
@@ -14,6 +15,7 @@ export default function Home() {
       <Chrome />
       <main id="main">
         <Hero />
+        <RainTail />
         <Intro />
         <About />
         <Experience />

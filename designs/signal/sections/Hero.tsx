@@ -2,12 +2,16 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { animate, motion, useMotionValue, useScroll, useTransform } from "motion/react";
+import { animate, motion, useMotionValue, useScroll, useTransform, type MotionValue } from "motion/react";
 import { ArrowDown } from "lucide-react";
-import { about, hero, site } from "@/data/portfolio";
+import { hero, site } from "@/data/portfolio";
+import { Rain } from "@/designs/signal/ui/Rain";
 import { cn } from "@/lib/utils";
 
-/** Faint field of binary digits behind both halves of the hero. */
+/** The portrait with its background removed, so it can stand free on either side. */
+const CUTOUT = "/nima-cutout.webp";
+
+/** Faint field of binary digits behind the paper half of the hero. */
 const DIGITS = `url("data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns='http://www.w3.org/2000/svg' width='220' height='180' font-family='monospace' font-size='7' fill='currentColor'>` +
     `<text x='8' y='18'>10 0110 1</text><text x='96' y='34'>0 1 1001</text><text x='150' y='70'>110 01</text>` +
@@ -36,7 +40,7 @@ function wipe(progress: number) {
 
 /**
  * Opening screen. Two identical compositions are stacked: paper on the
- * bottom, ink on top. Scrolling (or the switch) drags a wavy edge across
+ * bottom, ink (with digital rain) on top. Scrolling (or the switch) drags a wavy edge across
  * the screen, wiping from one to the other.
  */
 export function Hero() {
@@ -68,7 +72,7 @@ export function Hero() {
       <div className="sticky top-0 h-dvh overflow-hidden">
         <Layer />
         <motion.div className="absolute inset-0" style={{ clipPath }}>
-          <Layer code />
+          <Layer code={progress} />
         </motion.div>
 
         {/* Bottom row controls sit above both layers and invert against them. */}
@@ -105,39 +109,41 @@ export function Hero() {
   );
 }
 
-function Layer({ code }: { code?: boolean }) {
+/** `code` is how far the ink side has been revealed; without it this is the paper side. */
+function Layer({ code }: { code?: MotionValue<number> }) {
   const Heading = code ? "div" : "h1";
 
   return (
     <div
-      aria-hidden={code || undefined}
+      aria-hidden={code ? true : undefined}
       className={cn("absolute inset-0 overflow-hidden", code ? "bg-ink text-[#fdfdfb]" : "bg-paper text-[#0a0a0a]")}
     >
-      <div
-        className={cn("absolute inset-0", code ? "opacity-20" : "opacity-[0.13]")}
-        style={{ backgroundImage: DIGITS }}
-      />
+      {code ? (
+        <Rain part="head" when={code} className="absolute inset-0 block size-full opacity-55" />
+      ) : (
+        <div className="absolute inset-0 opacity-[0.13]" style={{ backgroundImage: DIGITS }} />
+      )}
 
-      {/* Portrait, standing on the bottom edge under an arch. */}
+      {/* Portrait, cut out and standing on the bottom edge. The photo ends at
+          its right side, so the shoulder fades out there instead of stopping. */}
       <div
         className={cn(
-          "absolute bottom-0 left-1/2 h-[68%] w-[min(78vw,22rem)] -translate-x-1/2 overflow-hidden rounded-t-full md:h-[82%] md:w-[clamp(16rem,27vw,27rem)]",
-          code && "shadow-[0_0_90px_-10px_rgba(30,220,90,0.45)] ring-1 ring-signal/60",
+          "absolute bottom-0 left-1/2 aspect-square h-[62%] -translate-x-1/2 [mask-image:linear-gradient(to_right,#000_84%,transparent_99%)] md:h-[84%]",
+          code && "drop-shadow-[0_0_42px_rgba(30,220,90,0.4)]",
         )}
       >
-        <Image
-          src={about.avatar}
-          alt={code ? "" : `Portrait of ${site.name}`}
-          fill
-          priority={!code}
-          sizes="(min-width: 768px) 27vw, 78vw"
-          className={cn("object-cover object-[50%_18%]", code && "brightness-90 contrast-125 grayscale")}
-        />
-        {code && (
-          <>
+        {code ? (
+          // Green screen treatment, clipped to the outline of the portrait.
+          <div
+            className="absolute inset-0 isolate"
+            style={{ maskImage: `url(${CUTOUT})`, maskSize: "100% 100%", WebkitMaskImage: `url(${CUTOUT})`, WebkitMaskSize: "100% 100%" }}
+          >
+            <Image src={CUTOUT} alt="" fill sizes="(min-width: 768px) 84vh, 62vh" className="brightness-90 contrast-125 grayscale" />
             <div className="absolute inset-0 bg-signal mix-blend-multiply" />
             <div className="absolute inset-0 bg-[repeating-linear-gradient(0deg,rgba(0,0,0,0.38)_0_1px,transparent_1px_4px)]" />
-          </>
+          </div>
+        ) : (
+          <Image src={CUTOUT} alt={`Portrait of ${site.name}`} fill priority sizes="(min-width: 768px) 84vh, 62vh" />
         )}
       </div>
 
